@@ -243,6 +243,19 @@
       </div>
     </div>
 
+    <div id="quickStartBar" class="quick-start-bar surface-card" aria-label="Quick-Start Presets">
+      <div class="quick-start-header">
+        <span class="quick-start-label">🚀 Quick-Start Views</span>
+        <button type="button" id="dismissQuickStartBtn" class="quick-start-dismiss" aria-label="Dismiss quick-start bar" title="Hide quick-start bar">&times;</button>
+      </div>
+      <div class="quick-start-pills">
+        <button type="button" class="quick-start-pill" data-preset="movies">🎬 Marvel Studios</button>
+        <button type="button" class="quick-start-pill" data-preset="infinity">🌟 Infinity Saga (Phases 1–3)</button>
+        <button type="button" class="quick-start-pill" data-preset="mainline">📺 Mainline MCU (616)</button>
+        <button type="button" class="quick-start-pill" data-preset="all">🔄 All Titles</button>
+      </div>
+    </div>
+
     <div class="mcu-journeys-deck surface-card">
       <div class="journeys-header">
         <div class="journeys-title-group">
@@ -457,13 +470,17 @@
         <p class="progress-modal-desc">Save this code somewhere safe. Paste it back here anytime to restore your
           progress.</p>
         <textarea id="progressCode" class="progress-modal-textarea" readonly></textarea>
-        <button id="copyCodeBtn" class="progress-modal-btn">Copy Code</button>
+        <div class="progress-modal-actions">
+          <button id="copyCodeBtn" class="progress-modal-btn" type="button">Copy Code</button>
+          <button id="downloadSummaryCardBtn" class="progress-modal-btn progress-modal-btn-secondary" type="button">Download Progress Card (PNG)</button>
+        </div>
       </div>
       <div id="importContent" class="progress-modal-content hidden">
         <p class="progress-modal-desc">Paste your progress code below to restore your watch history.</p>
         <textarea id="importCode" class="progress-modal-textarea" placeholder="Paste code here…"
           spellcheck="false"></textarea>
-        <button id="applyCodeBtn" class="progress-modal-btn">Apply</button>
+        <p id="importFeedback" class="progress-modal-feedback hidden" role="alert"></p>
+        <button id="applyCodeBtn" class="progress-modal-btn" type="button">Apply</button>
       </div>
     </div>
   </div>
@@ -504,6 +521,8 @@
     </button>
     <button class="floating-next-check" id="floating-next-check" type="button" aria-label="Mark Watched">✓</button>
   </div>
+
+  <div id="nexusToastContainer" class="nexus-toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="data.js?v=1.5.2"></script>
   <script src="script.js?v=1.5.2"></script>

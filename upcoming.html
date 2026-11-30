@@ -126,6 +126,37 @@
       flex: 1;
       font-weight: 500;
     }
+
+    .upcoming-card-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .upcoming-ics-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(134, 134, 139, 0.08);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upcoming-ics-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
   </style>
 </head>
 
@@ -246,6 +277,10 @@
     </div>
 
     <div class="upcoming-grid" id="upcoming-grid"></div>
+    <div id="recently-released-section" class="hidden" style="margin-top: 28px;">
+      <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--muted); margin: 0 0 12px;">Recently Released</h2>
+      <div class="upcoming-grid" id="recently-released-grid"></div>
+    </div>
     </main>
 
     <footer class="legal-footer">
@@ -316,6 +351,9 @@
       }
 
       const dateLabel = item.release_date ? formatDate(item.release_date) : "";
+      const calBtn = item.release_date
+        ? `<button type="button" class="upcoming-ics-btn" data-ics-id="${item.id}" title="Add release date to calendar" aria-label="Add ${headline} to calendar">📅 Add to Calendar</button>`
+        : "";
 
       return `
         <div class="mcu-card upcoming-card" style="--studio-color: ${color}">
@@ -325,9 +363,47 @@
           </div>
           <div class="${item.show ? "card-show" : "card-title"}">${headline}</div>
           ${subtitle ? `<div class="upcoming-subtitle">${subtitle}</div>` : ""}
-          ${dateLabel ? `<div class="card-meta" style="margin-top:auto">${dateLabel}</div>` : `<div style="margin-top:auto"></div>`}
+          <div class="upcoming-card-footer">
+            ${dateLabel ? `<div class="card-meta">${dateLabel}</div>` : `<div></div>`}
+            ${calBtn}
+          </div>
         </div>
       `;
+    }
+
+    function downloadIcsEvent(item) {
+      if (!item || !item.release_date) return;
+      const dateCompact = item.release_date.replace(/-/g, "");
+      const nextDayDate = new Date(item.release_date + "T00:00:00");
+      nextDayDate.setDate(nextDayDate.getDate() + 1);
+      const dtEnd = nextDayDate.toISOString().slice(0, 10).replace(/-/g, "");
+      const title = item.show
+        ? `${item.show}${item.season ? ` S${item.season}` : ""}${item.episode ? `E${item.episode}` : ""} Release`
+        : `${item.title} Release`;
+      const esc = (s) => String(s || "").replace(/[\\,;]/g, "\\$&").replace(/\n/g, "\\n");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//MCU Nexus//Upcoming Releases//EN",
+        "BEGIN:VEVENT",
+        `UID:${item.id}@mcunexus.vercel.app`,
+        `DTSTART;VALUE=DATE:${dateCompact}`,
+        `DTEND;VALUE=DATE:${dtEnd}`,
+        `SUMMARY:${esc(title)}`,
+        `DESCRIPTION:${esc(`MCU Nexus Release Reminder (${item.type})`)}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${item.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     async function load() {
@@ -346,7 +422,30 @@
 
       data.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 
-      document.getElementById("upcoming-grid").innerHTML = data.map(renderCard).join("");
+      const upcomingOnly = data.filter(item => !item.release_date || daysUntil(item.release_date) >= 0);
+      const recentlyReleased = data.filter(item => item.release_date && daysUntil(item.release_date) < 0);
+
+      const grid = document.getElementById("upcoming-grid");
+      grid.innerHTML = upcomingOnly.map(renderCard).join("");
+      grid.querySelectorAll(".upcoming-ics-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = upcomingOnly.find(d => d.id === btn.getAttribute("data-ics-id"));
+          if (item) downloadIcsEvent(item);
+        });
+      });
+
+      const recentSection = document.getElementById("recently-released-section");
+      const recentGrid = document.getElementById("recently-released-grid");
+      if (recentSection && recentGrid && recentlyReleased.length > 0) {
+        recentSection.classList.remove("hidden");
+        recentGrid.innerHTML = recentlyReleased.map(renderCard).join("");
+        recentGrid.querySelectorAll(".upcoming-ics-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const item = recentlyReleased.find(d => d.id === btn.getAttribute("data-ics-id"));
+            if (item) downloadIcsEvent(item);
+          });
+        });
+      }
     }
 
     // ─── Safe Storage & Theme Synchronization ───

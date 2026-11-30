@@ -8805,7 +8805,8 @@ window.MCU_DATA = [
     "id": "the_fantastic_four_first_steps",
     "canon": true,
     "multiverse": 12,
-    "chronology": 741
+    "phase": "Phase 6",
+    "chronology": 742
   },
   {
     "title": "Into the Lion's Den",

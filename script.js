@@ -51,6 +51,7 @@ let sortMode = "release";
 let sortDirection = "asc";
 let viewMode = "comfortable";
 let activeJourney = null;
+let activePreset = null;
 const expandedGroups = new Set();
 const VIEW_MODES = new Set(["comfortable", "compact", "list"]);
 const FILTER_URL_KEYS = ["q", "sort", "direction", "type", "canon", "universe", "hide", "view"];
@@ -118,7 +119,7 @@ function matchesJourney(item, journey) {
       id.includes("ironheart") || show.includes("ironheart") || title.includes("ironheart") ||
       id.includes("armor_wars") || title.includes("armor wars") ||
       id.includes("the_consultant") || id.includes("the_incredible_hulk") ||
-      id.includes("avengers") || id.includes("avengers_age_of_ultron") ||
+      id === "avengers" || id === "the_avengers" || id.includes("avengers_age_of_ultron") ||
       id.includes("avengers_infinity_war") || id.includes("avengers_endgame")
     );
   }
@@ -132,7 +133,7 @@ function matchesJourney(item, journey) {
       title.includes("bucky") || id.includes("bucky") ||
       title.includes("captain carter") || id.includes("captain_carter") ||
       id.includes("agent_carter") || title.includes("agent carter") || show.includes("agent carter") ||
-      id.includes("avengers") || id.includes("avengers_age_of_ultron") ||
+      id === "avengers" || id === "the_avengers" || id.includes("avengers_age_of_ultron") ||
       id.includes("avengers_infinity_war") || id.includes("avengers_endgame") ||
       id.includes("captain_america_civil_war") || id.includes("rappin_with_captain_america")
     );
@@ -146,7 +147,7 @@ function matchesJourney(item, journey) {
       title.includes("hela") || id.includes("hela") ||
       title.includes("asgard") || id.includes("asgard") ||
       id.includes("team_darryl") || id.includes("thor_is_fine_guys") ||
-      id.includes("avengers") || id.includes("avengers_age_of_ultron") ||
+      id === "avengers" || id === "the_avengers" || id.includes("avengers_age_of_ultron") ||
       id.includes("avengers_infinity_war") || id.includes("avengers_endgame")
     );
   }
@@ -171,7 +172,7 @@ function matchesJourney(item, journey) {
     return (
       id.includes("captain_america_the_first_avenger") ||
       id.includes("captain_marvel") ||
-      id.includes("avengers") ||
+      id === "avengers" || id === "the_avengers" ||
       id.includes("thor_the_dark_world") ||
       id.includes("thor_ragnarok") ||
       id.includes("avengers_infinity_war") ||
@@ -227,6 +228,9 @@ function matchesJourney(item, journey) {
 }
 
 function getItemPhase(item) {
+  if (item.phase) {
+    return item.phase;
+  }
   if (item.multiverse !== 0) {
     return "Multiverse & Others";
   }
@@ -669,6 +673,7 @@ async function loadData() {
   initScrollMap();
   initFloatingProgressPill();
   initJourneyTracker();
+  initQuickStartBar();
   initTimelineCanvas();
   initFloatingThemePill();
   initNebulaParticles();
@@ -681,6 +686,8 @@ async function loadData() {
     const hideEl = document.getElementById("hideWatched");
     if (hideEl) hideEl.checked = false;
     activeJourney = null;
+    activePreset = null;
+    updatePresetPillsUI();
     syncFilterSubmenus();
     updateSortControls();
     saveFilterState();
@@ -1030,6 +1037,18 @@ function createSingleCard(item) {
     } else {
       updateNextUpBanner(filteredData());
     }
+    showToast(
+      `${nextWatched ? "Marked watched" : "Marked unwatched"}: ${getDisplayTitle(item)}`,
+      {
+        undoLabel: "Undo",
+        onUndo: () => {
+          safeStorage.setWatched(item.id, isWatched);
+          updateStats();
+          if (typeof window.updateJourneyUI === "function") window.updateJourneyUI();
+          renderList(filteredData());
+        }
+      }
+    );
   };
 
   const checkboxLabel = card.querySelector(".watched-checkbox-label");
@@ -1108,6 +1127,7 @@ function createGroupCard(group) {
         <span class="group-ep-count">${items.length} eps</span>
       </div>
       <div class="card-top-actions">
+        <button type="button" class="group-bulk-btn" title="${wc0 === items.length ? "Mark all unwatched" : "Mark all watched"}">${wc0 === items.length ? "Unmark" : "Mark All"}</button>
         <span class="group-watched-badge${wc0 === items.length ? " is-complete" : ""}">${wc0}<span class="group-watched-sep">/</span>${items.length}</span>
         <span class="group-chevron">
           <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1127,6 +1147,28 @@ function createGroupCard(group) {
       </div>
     </div>
   `;
+
+  const bulkBtn = card.querySelector(".group-bulk-btn");
+  if (bulkBtn) {
+    bulkBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const prevStates = items.map(it => ({ id: it.id, watched: safeStorage.isWatched(it.id) }));
+      const allWatched = prevStates.every(s => s.watched);
+      const nextState = !allWatched;
+      items.forEach(it => safeStorage.setWatched(it.id, nextState));
+      renderList(filteredData());
+      showToast(
+        `${nextState ? "Marked" : "Unmarked"} ${items.length} episodes of ${group.show}`,
+        {
+          undoLabel: "Undo",
+          onUndo: () => {
+            prevStates.forEach(s => safeStorage.setWatched(s.id, s.watched));
+            renderList(filteredData());
+          }
+        }
+      );
+    });
+  }
 
   // Episode list
   const epList = document.createElement("div");
@@ -1286,6 +1328,8 @@ function renderList(data) {
       const hideEl = document.getElementById("hideWatched");
       if (hideEl) hideEl.checked = false;
       activeJourney = null;
+      activePreset = null;
+      updatePresetPillsUI();
       syncFilterSubmenus();
       updateSortControls();
       saveFilterState();
@@ -1409,11 +1453,18 @@ function renderPhaseProgress() {
     grid.innerHTML = phases.map(p => {
       const c = counts[p];
       const pct = c.total ? Math.round((c.watched / c.total) * 100) : 0;
+      const isComplete = c.total > 0 && c.watched === c.total;
+      const bulkAction = p !== "Multiverse & Others" && c.total > 0
+        ? `<button type="button" class="phase-bulk-btn" data-phase-bulk="${p}">${isComplete ? "Unmark" : "Mark Phase"}</button>`
+        : "";
       return `
         <div class="phase-progress-row">
           <div class="phase-label-info">
             <span>${p}</span>
-            <span>${c.watched}/${c.total} (${pct}%)</span>
+            <span class="phase-label-right">
+              ${bulkAction}
+              <span>${c.watched}/${c.total} (${pct}%)</span>
+            </span>
           </div>
           <div class="phase-bar-bg">
             <div class="phase-bar-fill" style="width: ${pct}%"></div>
@@ -1421,6 +1472,29 @@ function renderPhaseProgress() {
         </div>
       `;
     }).join("");
+
+    grid.querySelectorAll(".phase-bulk-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const phaseName = btn.getAttribute("data-phase-bulk");
+        const phaseItems = fullData.filter(it => getItemPhase(it) === phaseName);
+        if (!phaseItems.length) return;
+        const prevStates = phaseItems.map(it => ({ id: it.id, watched: safeStorage.isWatched(it.id) }));
+        const allWatched = prevStates.every(s => s.watched);
+        const nextState = !allWatched;
+        phaseItems.forEach(it => safeStorage.setWatched(it.id, nextState));
+        renderList(filteredData());
+        showToast(
+          `${nextState ? "Completed" : "Reset"} ${phaseName} (${phaseItems.length} titles)`,
+          {
+            undoLabel: "Undo",
+            onUndo: () => {
+              prevStates.forEach(s => safeStorage.setWatched(s.id, s.watched));
+              renderList(filteredData());
+            }
+          }
+        );
+      });
+    });
   }
 
   const badgeIronMan = ["captain_america_the_first_avenger", "captain_marvel", "iron_man"].every(
@@ -1610,11 +1684,12 @@ function filteredData() {
     const canonMatch = canonVals.length === 0 || canonVals.includes(itemCanonStr);
     const mvMatch = mvVals.length === 0 || mvVals.includes(String(item.multiverse));
     const journeyMatch = !activeJourney || matchesJourney(item, activeJourney);
+    const presetMatch = activePreset !== "infinity" || ["Phase 1", "Phase 2", "Phase 3"].includes(getItemPhase(item));
 
     return matchesSearchQuery(item, query)
       && (!hideWatched || !isWatched)
       && typeMatch && canonMatch && mvMatch
-      && journeyMatch;
+      && journeyMatch && presetMatch;
   }).sort((a, b) => {
     let result;
     if (sortMode === "chronological") {
@@ -1791,7 +1866,7 @@ function updateFilterButtons() {
   }
 
   const hideWatched = document.getElementById("hideWatched")?.checked === true;
-  const anyActive = filterCount > 0 || hideWatched || Boolean(activeJourney);
+  const anyActive = filterCount > 0 || hideWatched || Boolean(activeJourney) || Boolean(activePreset);
   const clearAll = document.getElementById("clearAllBtn");
   if (clearAll) clearAll.hidden = !anyActive;
 }
@@ -2127,6 +2202,11 @@ function openProgressModal(mode) {
     const importInput = document.getElementById("importCode");
     importInput.value = "";
     importInput.setCustomValidity("");
+    const feedback = document.getElementById("importFeedback");
+    if (feedback) {
+      feedback.textContent = "";
+      feedback.classList.add("hidden");
+    }
     modal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
     setTimeout(() => {
@@ -2168,6 +2248,11 @@ document.getElementById("progressModal")?.querySelector(".progress-modal-backdro
 
 document.getElementById("importCode")?.addEventListener("input", () => {
   document.getElementById("importCode").setCustomValidity("");
+  const feedback = document.getElementById("importFeedback");
+  if (feedback) {
+    feedback.textContent = "";
+    feedback.classList.add("hidden");
+  }
 });
 
 document.getElementById("copyCodeBtn")?.addEventListener("click", () => {
@@ -2175,21 +2260,33 @@ document.getElementById("copyCodeBtn")?.addEventListener("click", () => {
   navigator.clipboard.writeText(textarea.value).then(() => {
     const btn = document.getElementById("copyCodeBtn");
     btn.textContent = "Copied!";
+    showToast("Progress code copied to clipboard!");
     setTimeout(() => { btn.textContent = "Copy Code"; }, 2000);
   });
 });
 
+document.getElementById("downloadSummaryCardBtn")?.addEventListener("click", downloadProgressSummaryCard);
+
 document.getElementById("applyCodeBtn")?.addEventListener("click", () => {
   const inputEl = document.getElementById("importCode");
+  const feedback = document.getElementById("importFeedback");
   const code = inputEl.value;
   if (!decodeProgress(code)) {
-    inputEl.setCustomValidity("Invalid or corrupted progress code. Please verify and try again.");
-    inputEl.reportValidity();
+    if (feedback) {
+      feedback.textContent = "Invalid or corrupted progress code. Please verify and try again.";
+      feedback.classList.remove("hidden");
+    }
+    inputEl.focus();
     return;
+  }
+  if (feedback) {
+    feedback.textContent = "";
+    feedback.classList.add("hidden");
   }
   closeProgressModal();
   renderList(filteredData());
   updateStats();
+  showToast("Watch progress restored successfully!");
 });
 
 function initDashboard() {
@@ -2742,12 +2839,21 @@ function updateNextUpBanner(data) {
       if (nextCheck) {
         nextCheck.onclick = (e) => {
           e.stopPropagation();
-          safeStorage.setWatched(nextUnwatched.id, true);
+          const targetItem = nextUnwatched;
+          safeStorage.setWatched(targetItem.id, true);
           nextCheck.style.transform = "scale(0.8)";
           setTimeout(() => {
             nextCheck.style.transform = "";
             renderList(filteredData());
             updateStats();
+            showToast(`Marked watched: ${getDisplayTitle(targetItem)}`, {
+              undoLabel: "Undo",
+              onUndo: () => {
+                safeStorage.setWatched(targetItem.id, false);
+                renderList(filteredData());
+                updateStats();
+              }
+            });
           }, 150);
         };
       }
@@ -2838,11 +2944,20 @@ function updateNextUpBanner(data) {
   const watchedBtn = banner.querySelector("#nextUpWatchedBtn");
 
   watchedBtn.addEventListener("click", () => {
-    safeStorage.setWatched(nextUnwatched.id, true);
+    const targetItem = nextUnwatched;
+    safeStorage.setWatched(targetItem.id, true);
     watchedBtn.style.transform = "scale(0.9)";
     setTimeout(() => {
       renderList(filteredData());
       updateStats();
+      showToast(`Marked watched: ${getDisplayTitle(targetItem)}`, {
+        undoLabel: "Undo",
+        onUndo: () => {
+          safeStorage.setWatched(targetItem.id, false);
+          renderList(filteredData());
+          updateStats();
+        }
+      });
     }, 150);
   });
 }
@@ -3240,3 +3355,210 @@ function initServiceWorker() {
 }
 
 initServiceWorker();
+
+// ─── Toast Notification Helper (with optional Undo) ───
+function showToast(message, { undoLabel = "", onUndo = null, duration = 4000 } = {}) {
+  const container = document.getElementById("nexusToastContainer");
+  if (!container) return;
+
+  container.innerHTML = "";
+  const toast = document.createElement("div");
+  toast.className = "nexus-toast";
+
+  const text = document.createElement("span");
+  text.className = "nexus-toast-msg";
+  text.textContent = message;
+  toast.appendChild(text);
+
+  let timerId = null;
+  const dismiss = () => {
+    clearTimeout(timerId);
+    toast.classList.add("is-leaving");
+    setTimeout(() => toast.remove(), 220);
+  };
+
+  if (undoLabel && typeof onUndo === "function") {
+    const undoBtn = document.createElement("button");
+    undoBtn.type = "button";
+    undoBtn.className = "nexus-toast-undo";
+    undoBtn.textContent = undoLabel;
+    undoBtn.addEventListener("click", () => {
+      dismiss();
+      onUndo();
+    });
+    toast.appendChild(undoBtn);
+  }
+
+  container.appendChild(toast);
+  timerId = setTimeout(dismiss, duration);
+}
+
+// ─── Quick-Start Presets ───
+function updatePresetPillsUI() {
+  document.querySelectorAll(".quick-start-pill").forEach(pill => {
+    pill.classList.toggle("active", pill.dataset.preset === activePreset);
+  });
+}
+
+function initQuickStartBar() {
+  const bar = document.getElementById("quickStartBar");
+  if (!bar) return;
+
+  if (safeStorage.get("mcu_quickstart_dismissed") === "1") {
+    bar.classList.add("hidden");
+  }
+
+  document.getElementById("dismissQuickStartBtn")?.addEventListener("click", () => {
+    bar.classList.add("hidden");
+    safeStorage.set("mcu_quickstart_dismissed", "1");
+  });
+
+  bar.querySelectorAll(".quick-start-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      const preset = pill.dataset.preset;
+      const clearAllInputs = () => {
+        document.querySelectorAll(
+          "#typeFilter input, #canonFilter input, #multiverseFilter input:not(.filter-group-toggle)"
+        ).forEach(cb => { cb.checked = false; });
+      };
+
+      clearAllInputs();
+      setSearchValue("");
+      activeJourney = null;
+
+      if (preset === "movies") {
+        activePreset = "movies";
+        setPanelValues("#typeFilter", ["Marvel Studios"]);
+      } else if (preset === "infinity") {
+        activePreset = "infinity";
+        setPanelValues("#typeFilter", ["Marvel Studios", "Disney+", "One Shot"]);
+        setPanelValues("#multiverseFilter", ["0"]);
+      } else if (preset === "mainline") {
+        activePreset = "mainline";
+        setPanelValues("#multiverseFilter", ["0"]);
+      } else {
+        activePreset = null;
+        const hideEl = document.getElementById("hideWatched");
+        if (hideEl) hideEl.checked = false;
+      }
+
+      updatePresetPillsUI();
+      syncFilterSubmenus();
+      updateSortControls();
+      saveFilterState();
+      renderList(filteredData());
+    });
+  });
+
+  updatePresetPillsUI();
+}
+
+// ─── Shareable Progress Summary Card (PNG) ───
+function downloadProgressSummaryCard() {
+  const stats = getProgressStats(fullData);
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 420;
+  const ctx = canvas.getContext("2d");
+
+  const bodyStyle = getComputedStyle(document.body);
+  const accent = bodyStyle.getPropertyValue("--accent").trim() || "#818cf8";
+  const accentSec = bodyStyle.getPropertyValue("--accent-secondary").trim() || "#f472b6";
+
+  // Background
+  const bgGrad = ctx.createLinearGradient(0, 0, 800, 420);
+  bgGrad.addColorStop(0, "#090b12");
+  bgGrad.addColorStop(1, "#141829");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 800, 420);
+
+  // Subtle accent glow
+  const glow = ctx.createRadialGradient(680, 70, 10, 680, 70, 260);
+  glow.addColorStop(0, accent + "44");
+  glow.addColorStop(1, "transparent");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 800, 420);
+
+  // Header
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("MCU NEXUS", 44, 62);
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "600 15px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("Marvel Cinematic Universe Watch Progress", 44, 90);
+
+  // Main KPI boxes
+  const kpis = [
+    { label: "COMPLETE", value: `${stats.percent}%` },
+    { label: "TITLES WATCHED", value: `${stats.watchedCount} / ${stats.totalCount}` },
+    { label: "TIME WATCHED", value: formatRuntimeShort(stats.watchedRuntime) },
+    { label: "REMAINING", value: formatRuntimeShort(stats.remainingRuntime) }
+  ];
+  kpis.forEach((k, idx) => {
+    const x = 44 + idx * 182;
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.beginPath();
+    ctx.roundRect(x, 118, 168, 82, 14);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.stroke();
+
+    ctx.fillStyle = idx === 0 ? accent : "#ffffff";
+    ctx.font = "800 24px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.fillText(k.value, x + 16, 158);
+    ctx.fillStyle = "#9ca3af";
+    ctx.font = "700 11px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.fillText(k.label, x + 16, 182);
+  });
+
+  // Phase 1-6 mini bars
+  const phases = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6"];
+  phases.forEach((p, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const x = 44 + col * 366;
+    const y = 236 + row * 46;
+    const items = fullData.filter(it => getItemPhase(it) === p);
+    const watched = items.filter(it => safeStorage.isWatched(it.id)).length;
+    const pct = items.length ? watched / items.length : 0;
+
+    ctx.fillStyle = "#e5e7eb";
+    ctx.font = "600 13px 'Plus Jakarta Sans', system-ui, sans-serif";
+    ctx.fillText(p, x, y);
+    ctx.fillStyle = "#9ca3af";
+    ctx.fillText(`${watched}/${items.length}`, x + 285, y);
+
+    ctx.fillStyle = "rgba(255,255,255,0.1)";
+    ctx.beginPath();
+    ctx.roundRect(x, y + 10, 340, 8, 4);
+    ctx.fill();
+
+    if (pct > 0) {
+      const barGrad = ctx.createLinearGradient(x, 0, x + 340, 0);
+      barGrad.addColorStop(0, accent);
+      barGrad.addColorStop(1, accentSec);
+      ctx.fillStyle = barGrad;
+      ctx.beginPath();
+      ctx.roundRect(x, y + 10, Math.max(8, 340 * pct), 8, 4);
+      ctx.fill();
+    }
+  });
+
+  // Footer
+  ctx.fillStyle = "#6b7280";
+  ctx.font = "500 12px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("mcunexus.vercel.app", 44, 392);
+
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mcu-nexus-progress.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Progress summary card downloaded!");
+  });
+}
