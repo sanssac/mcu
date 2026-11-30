@@ -1090,7 +1090,10 @@ body.dark .floating-progress-pill {
 
 @media (max-width: 900px) {
   .floating-progress-pill {
-    display: none !important;
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: 14px;
+    display: flex !important;
   }
 }
 
@@ -1207,7 +1210,17 @@ body.dark .floating-next-up-pill {
 
 @media (max-width: 900px) {
   .floating-next-up-pill {
-    display: none !important;
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 14px;
+    max-width: calc(100vw - 120px);
+    display: flex !important;
+  }
+  .floating-next-title {
+    max-width: calc(100vw - 210px);
+  }
+  .page-shell {
+    padding-bottom: max(76px, calc(64px + env(safe-area-inset-bottom)));
   }
 }
 
@@ -1337,11 +1350,7 @@ body.print-mode #nebulaParticles {
 
 @media (max-width: 820px) {
   .floating-theme-pill {
-    top: 14px;
-    right: 70px;
-  }
-  .floating-theme-pill.shifted {
-    right: 70px;
+    display: none !important;
   }
 }
 

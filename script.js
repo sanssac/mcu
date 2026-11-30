@@ -1257,10 +1257,13 @@ function createGroupCard(group) {
 const mobileQuery = window.matchMedia("(max-width: 820px)");
 mobileQuery.addEventListener("change", () => renderList(filteredData()));
 
+let activeRenderToken = 0;
+
 function renderList(data) {
   const list = document.getElementById("list");
   if (!list) return;
 
+  const currentToken = ++activeRenderToken;
   const prevScrollY = window.scrollY;
 
   list.innerHTML = "";
@@ -1301,28 +1304,45 @@ function renderList(data) {
   const groups = (mobileQuery.matches && viewMode !== "list")
     ? buildRenderGroups(data)
     : data.map(item => ({ type: "single", item }));
-  let singles = [];
 
-  const flushSingles = () => {
-    if (singles.length === 0) return;
-    const grid = document.createElement("div");
-    grid.className = "card-grid";
-    singles.forEach(item => grid.appendChild(createSingleCard(item)));
-    list.appendChild(grid);
-    singles = [];
+  let index = 0;
+  let activeGrid = null;
+
+  const appendBatch = (batchSize) => {
+    if (currentToken !== activeRenderToken) return;
+    const frag = document.createDocumentFragment();
+    let count = 0;
+
+    while (index < groups.length && count < batchSize) {
+      const entry = groups[index++];
+      if (entry.type === "single") {
+        if (!activeGrid) {
+          activeGrid = document.createElement("div");
+          activeGrid.className = "card-grid";
+          frag.appendChild(activeGrid);
+        }
+        activeGrid.appendChild(createSingleCard(entry.item));
+      } else {
+        activeGrid = null;
+        frag.appendChild(createGroupCard(entry));
+      }
+      count++;
+    }
+
+    list.appendChild(frag);
+    activeGrid = list.lastElementChild?.classList?.contains("card-grid") ? list.lastElementChild : null;
+
+    if (index < groups.length) {
+      requestAnimationFrame(() => appendBatch(60));
+    } else if (Math.abs(window.scrollY - prevScrollY) > 5) {
+      window.scrollTo({ top: prevScrollY, behavior: "instant" });
+    }
   };
 
-  groups.forEach(entry => {
-    if (entry.type === "single") {
-      singles.push(entry.item);
-    } else {
-      flushSingles();
-      list.appendChild(createGroupCard(entry));
-    }
-  });
-  flushSingles();
+  // Render first 24 items immediately for fast initial paint & low INP
+  appendBatch(24);
 
-  if (Math.abs(window.scrollY - prevScrollY) > 5) {
+  if (index >= groups.length && Math.abs(window.scrollY - prevScrollY) > 5) {
     window.scrollTo({ top: prevScrollY, behavior: "instant" });
   }
 
@@ -2492,42 +2512,39 @@ function initFloatingProgressPill() {
   // Initial update
   updateStats();
 
-  const handleScroll = () => {
+  let cachedPillWidth = floatingPill.getBoundingClientRect().width || 60;
+  let ticking = false;
+
+  const updatePillState = () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const isVisible = scrollTop > 250;
+    floatingPill.classList.toggle("visible", isVisible);
+
     if (window.innerWidth <= 820) {
-      if (themePill) themePill.style.right = ""; // Let CSS handle mobile layout
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      if (scrollTop > 250) {
-        floatingPill.classList.add("visible");
-      } else {
-        floatingPill.classList.remove("visible");
-      }
+      if (themePill) themePill.style.right = "";
       return;
     }
 
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    if (scrollTop > 250) {
-      floatingPill.classList.add("visible");
-      if (themePill) {
-        const progressWidth = floatingPill.getBoundingClientRect().width || 60;
-        themePill.style.right = `${24 + progressWidth + 12}px`;
-      }
-    } else {
-      floatingPill.classList.remove("visible");
-      if (themePill) {
-        themePill.style.right = "24px";
-      }
+    if (themePill) {
+      themePill.style.right = isVisible ? `${24 + cachedPillWidth + 12}px` : "24px";
     }
   };
 
-  window.addEventListener("scroll", handleScroll);
+  const handleScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updatePillState();
+      ticking = false;
+    });
+  };
+
+  window.addEventListener("scroll", handleScroll, { passive: true });
   window.addEventListener("resize", () => {
-    if (window.innerWidth <= 820 && themePill) {
-      themePill.style.right = "";
-    } else {
-      handleScroll();
-    }
+    cachedPillWidth = floatingPill.getBoundingClientRect().width || cachedPillWidth;
+    updatePillState();
   });
-  handleScroll(); // Initial check
+  updatePillState();
 }
 
 function initJourneyTracker() {
@@ -2895,11 +2912,12 @@ function initTimelineCanvas() {
     });
   }
 
-  let isCanvasActive = !document.hidden;
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let isCanvasActive = !document.hidden && !reducedMotionQuery.matches;
   let rafId = null;
 
   document.addEventListener("visibilitychange", () => {
-    isCanvasActive = !document.hidden;
+    isCanvasActive = !document.hidden && !reducedMotionQuery.matches;
     if (isCanvasActive && !rafId) {
       rafId = requestAnimationFrame(animate);
     } else if (!isCanvasActive && rafId) {
@@ -2924,9 +2942,6 @@ function initTimelineCanvas() {
     activeState += (targetState - activeState) * 0.06;
 
     const accentColor = getThemeColor();
-    ctx.shadowBlur = activeJourney ? 16 : 8;
-    ctx.shadowColor = accentColor;
-
     const timeScale = timestamp * 0.001;
 
     // Draw main timeline
@@ -2962,7 +2977,8 @@ function initTimelineCanvas() {
       ctx.stroke();
     });
 
-    // Draw particles flowing
+    // Draw particles flowing (without expensive per-frame shadowBlur)
+    ctx.fillStyle = accentColor;
     particles.forEach(p => {
       p.progress += p.speed;
       if (p.progress > 1) {
@@ -2982,20 +2998,23 @@ function initTimelineCanvas() {
       }
 
       ctx.beginPath();
+      ctx.globalAlpha = activeJourney ? 0.2 : 0.12;
+      ctx.arc(finalX, y, p.size * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
       ctx.globalAlpha = activeJourney ? 0.75 : 0.45;
-      ctx.fillStyle = accentColor;
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = accentColor;
       ctx.arc(finalX, y, p.size, 0, Math.PI * 2);
       ctx.fill();
     });
 
     ctx.globalAlpha = 1.0;
-    ctx.shadowBlur = 0;
     rafId = requestAnimationFrame(animate);
   }
 
-  rafId = requestAnimationFrame(animate);
+  if (isCanvasActive) {
+    rafId = requestAnimationFrame(animate);
+  }
 }
 
 function initNebulaParticles() {
@@ -3034,20 +3053,41 @@ function initNebulaParticles() {
     return { accent, accentSec };
   }
 
+  function buildGlowSprite(color) {
+    const sprite = document.createElement("canvas");
+    sprite.width = 48;
+    sprite.height = 48;
+    const sCtx = sprite.getContext("2d");
+    const grad = sCtx.createRadialGradient(24, 24, 2, 24, 24, 24);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.35, color);
+    grad.addColorStop(1, "transparent");
+    sCtx.fillStyle = grad;
+    sCtx.beginPath();
+    sCtx.arc(24, 24, 24, 0, Math.PI * 2);
+    sCtx.fill();
+    return sprite;
+  }
+
   let colors = getThemeColors();
+  let accentSprite = buildGlowSprite(colors.accent);
+  let accentSecSprite = buildGlowSprite(colors.accentSec);
 
   // Hook to theme changes cleanly without interval polling
   const prevThemeHandler = window.onMoodThemeChange;
   window.onMoodThemeChange = () => {
     if (prevThemeHandler) prevThemeHandler();
     colors = getThemeColors();
+    accentSprite = buildGlowSprite(colors.accent);
+    accentSecSprite = buildGlowSprite(colors.accentSec);
   };
 
-  let isTabActive = !document.hidden;
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let isTabActive = !document.hidden && !reducedMotionQuery.matches;
   let nebulaRafId = null;
 
   document.addEventListener("visibilitychange", () => {
-    isTabActive = !document.hidden;
+    isTabActive = !document.hidden && !reducedMotionQuery.matches;
     if (isTabActive && !nebulaRafId) {
       nebulaRafId = requestAnimationFrame(animate);
     } else if (!isTabActive && nebulaRafId) {
@@ -3077,23 +3117,19 @@ function initNebulaParticles() {
       const currentAlpha = p.alpha + Math.sin(p.pulsePhase) * 0.12;
       const useSecColor = p.size > 4.2;
 
-      ctx.beginPath();
       ctx.globalAlpha = Math.max(0.02, Math.min(0.65, currentAlpha));
-
-      const color = useSecColor ? colors.accentSec : colors.accent;
-      ctx.fillStyle = color;
-      ctx.shadowBlur = 15;
-      ctx.shadowColor = color;
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      const sprite = useSecColor ? accentSecSprite : accentSprite;
+      const drawSize = p.size * 4;
+      ctx.drawImage(sprite, p.x - drawSize / 2, p.y - drawSize / 2, drawSize, drawSize);
     });
 
-    ctx.shadowBlur = 0;
     ctx.globalAlpha = 1.0;
     nebulaRafId = requestAnimationFrame(animate);
   }
 
-  nebulaRafId = requestAnimationFrame(animate);
+  if (isTabActive) {
+    nebulaRafId = requestAnimationFrame(animate);
+  }
 }
 
 function initFloatingThemePill() {
