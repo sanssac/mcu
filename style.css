@@ -78,29 +78,45 @@ body.dark {
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
   background-color: var(--page-background-color);
-  background-image: var(--page-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Modern Minimalist Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(134, 134, 139, 0.2);
+  background: rgba(134, 134, 139, 0.38);
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(134, 134, 139, 0.45);
+  background: rgba(134, 134, 139, 0.65);
   border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.dark ::-webkit-scrollbar-thumb,
+body.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.dark ::-webkit-scrollbar-thumb:hover,
+body.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -746,7 +762,7 @@ body.dark .dropdown {
 }
 
 .dropdown a,
-.dropdown button,
+.dropdown button:not(.theme-dot),
 #floating-theme-toggle {
   display: flex;
   align-items: center;
@@ -764,7 +780,7 @@ body.dark .dropdown {
 }
 
 .dropdown a:hover,
-.dropdown button:hover,
+.dropdown button:not(.theme-dot):hover,
 #floating-theme-toggle:hover {
   background: var(--accent-soft);
   transform: translateX(2px);
@@ -2208,11 +2224,11 @@ body.view-compact .card-grid {
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
   content-visibility: auto;
-  contain-intrinsic-size: auto 450px;
+  contain-intrinsic-size: auto 322px;
 }
 
 body.view-compact .mcu-card {
-  contain-intrinsic-size: auto 380px;
+  contain-intrinsic-size: auto 272px;
 }
 
 body.light .mcu-card {
@@ -2348,9 +2364,7 @@ body.view-compact .card-poster-wrapper {
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(10, 12, 22, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(10, 12, 22, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-size: 0.64rem;
@@ -2364,9 +2378,7 @@ body.view-compact .card-poster-wrapper {
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--studio-color, var(--accent)) 30%, rgba(10, 12, 22, 0.85));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in oklab, var(--studio-color, var(--accent)) 30%, rgba(10, 12, 22, 0.88));
   border: 1px solid color-mix(in oklab, var(--studio-color, var(--accent)) 45%, transparent);
   color: #ffffff;
   font-size: 0.62rem;
@@ -4364,7 +4376,6 @@ body.dark .scroll-map-container {
   border: 2px solid var(--bg-strong);
   border-radius: 50%;
   box-shadow: 0 0 8px var(--accent);
-  transition: top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   z-index: 2;
 }
@@ -4439,6 +4450,7 @@ body.dark .scroll-map-container {
 .theme-dot {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   padding: 0;
   border-radius: 50%;
   border: 2px solid transparent;

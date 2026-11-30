@@ -2438,8 +2438,9 @@ function initScrollMap() {
   if (!track) return;
 
   let ticking = false;
+  let lastHitCheck = 0;
 
-  function updateScrollMap() {
+  function updateScrollMap(timestamp = 0) {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
@@ -2448,30 +2449,14 @@ function initScrollMap() {
       needle.style.top = `${percent}%`;
     }
 
-    // Viewport phase tracking with point hit test and minimal fallback
+    // Throttle elementFromPoint phase detection to ~120ms to avoid hit-testing every frame
+    if (timestamp && timestamp - lastHitCheck < 120) return;
+    lastHitCheck = timestamp;
+
     const viewportCenter = window.innerHeight / 2;
     const hitX = Math.min(window.innerWidth - 80, Math.max(80, window.innerWidth / 2));
     const hitElement = document.elementFromPoint(hitX, viewportCenter);
-    let closestPhase = hitElement?.closest(".mcu-card[data-phase]")?.getAttribute("data-phase");
-
-    if (!closestPhase) {
-      const phaseLabels = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6"];
-      let minDistance = Infinity;
-      for (const pLabel of phaseLabels) {
-        const selector = activeJourney
-          ? `.mcu-card.card-journey-match[data-phase="${pLabel}"]`
-          : `.mcu-card[data-phase="${pLabel}"]`;
-        const firstCard = document.querySelector(selector);
-        if (firstCard) {
-          const rect = firstCard.getBoundingClientRect();
-          const dist = Math.abs(rect.top - viewportCenter);
-          if (dist < minDistance) {
-            minDistance = dist;
-            closestPhase = pLabel;
-          }
-        }
-      }
-    }
+    const closestPhase = hitElement?.closest(".mcu-card[data-phase]")?.getAttribute("data-phase");
 
     if (closestPhase) {
       nodes.forEach(node => {
@@ -2484,8 +2469,8 @@ function initScrollMap() {
   // Scroll listener to update needle and active node with requestAnimationFrame
   window.addEventListener("scroll", () => {
     if (!ticking) {
-      requestAnimationFrame(() => {
-        updateScrollMap();
+      requestAnimationFrame((ts) => {
+        updateScrollMap(ts);
         ticking = false;
       });
       ticking = true;
