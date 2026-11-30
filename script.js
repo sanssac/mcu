@@ -1,3 +1,18 @@
+const watchedCache = new Map();
+let watchlistCache = null;
+
+function ensureWatchlistCache() {
+  if (watchlistCache !== null) return watchlistCache;
+  try {
+    const raw = localStorage.getItem("mcu_watchlist");
+    const parsed = raw ? JSON.parse(raw) : [];
+    watchlistCache = new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    watchlistCache = new Set();
+  }
+  return watchlistCache;
+}
+
 const safeStorage = {
   get(key, fallback = null) {
     try {
@@ -35,18 +50,41 @@ const safeStorage = {
     }
   },
   isWatched(id) {
-    return safeStorage.get(`watched_${id}`) === "true";
+    if (watchedCache.has(id)) return watchedCache.get(id);
+    const val = safeStorage.get(`watched_${id}`) === "true";
+    watchedCache.set(id, val);
+    return val;
   },
   setWatched(id, watched) {
-    if (watched) {
+    const boolVal = Boolean(watched);
+    watchedCache.set(id, boolVal);
+    if (boolVal) {
       return safeStorage.set(`watched_${id}`, "true");
     } else {
       return safeStorage.remove(`watched_${id}`);
     }
+  },
+  isWatchlisted(id) {
+    return ensureWatchlistCache().has(id);
+  },
+  setWatchlisted(id, starred) {
+    const cache = ensureWatchlistCache();
+    if (starred) cache.add(id);
+    else cache.delete(id);
+    return safeStorage.set("mcu_watchlist", Array.from(cache));
+  },
+  getWatchlistIds() {
+    return Array.from(ensureWatchlistCache());
   }
 };
 
+window.addEventListener("storage", () => {
+  watchedCache.clear();
+  watchlistCache = null;
+});
+
 let fullData = [];
+let cachedTotalRuntime = 0;
 let sortMode = "release";
 let sortDirection = "asc";
 let viewMode = "comfortable";
@@ -539,6 +577,28 @@ function debounce(fn, delay = 150) {
 }
 
 
+function prepareDataCache() {
+  cachedTotalRuntime = 0;
+  fullData.forEach(item => {
+    const rt = Number(item.runtime) || 0;
+    cachedTotalRuntime += rt;
+    item._ts = Date.parse(item.release_date) || 0;
+    item._formattedDate = item._ts
+      ? new Date(item._ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+      : "";
+    item._formattedRuntime = formatRuntimeLong(rt);
+    item._phase = getItemPhase(item);
+    const displayTitle = getDisplayTitle(item);
+    item._displayTitle = displayTitle;
+    item._normDisplay = normalizeSearchText(displayTitle);
+    item._normTitle = normalizeSearchText(item.title || "");
+    item._normShow = normalizeSearchText(item.show || "");
+    item._year = item.release_date ? String(item.release_date).substring(0, 4) : "";
+    // Warm watched cache in a single pass
+    safeStorage.isWatched(item.id);
+  });
+}
+
 async function loadData() {
   if (window.MCU_DATA) {
     fullData = window.MCU_DATA;
@@ -551,6 +611,7 @@ async function loadData() {
       fullData = window.MCU_DATA || [];
     }
   }
+  prepareDataCache();
   populateFilters();
   restoreFilterState();
   renderList(filteredData());
@@ -858,12 +919,14 @@ function buildRenderGroups(data) {
 }
 
 function escapeAttribute(value) {
-  return String(value)
+  return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
+const escapeHtml = escapeAttribute;
 
 function normalizeExternalUrl(url) {
   if (typeof url !== "string" || url.trim() === "") return "";
@@ -922,22 +985,20 @@ function getPosterVisualHtml(item) {
   const color = MV_TINTS[String(item.multiverse)] || STUDIO_TINTS[item.type] || "var(--accent)";
   const safeTitle = escapeAttribute(title);
 
+  const icon = isEpisode(item) ? "📺" : (["Marvel Studios", "Sony", "Fox", "New Line Cinema"].includes(item.type) ? "🎬" : "🎞️");
+
   if (posterUrl) {
     return `<div class="card-poster-art">
       <img class="card-poster-img" src="${posterUrl}" alt="${safeTitle}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
       <div class="card-poster-fallback" style="--poster-theme: ${color}; display:none;">
-        <div class="poster-fallback-symbol"></div>
-        <div class="poster-fallback-title">${escapeAttribute(title)}</div>
-        <div class="poster-fallback-phase">${phase}</div>
+        <div class="poster-fallback-emblem" aria-hidden="true">${icon}</div>
       </div>
     </div>`;
   }
 
   return `<div class="card-poster-art">
     <div class="card-poster-fallback" style="--poster-theme: ${color}; display:flex;">
-      <div class="poster-fallback-symbol"></div>
-      <div class="poster-fallback-title">${escapeAttribute(title)}</div>
-      <div class="poster-fallback-phase">${phase}</div>
+      <div class="poster-fallback-emblem" aria-hidden="true">${icon}</div>
     </div>
   </div>`;
 }
@@ -960,11 +1021,10 @@ function createSingleCard(item) {
   const studioColor = STUDIO_TINTS[item.type];
   if (studioColor) card.style.setProperty("--studio-color", studioColor);
 
-  const releaseDate = new Date(item.release_date);
-  const formattedDate = releaseDate.toLocaleDateString(undefined, {
+  const formattedDate = item._formattedDate || new Date(item.release_date).toLocaleDateString(undefined, {
     year: "numeric", month: "short", day: "numeric"
   });
-  const formattedRuntime = formatRuntimeLong(item.runtime);
+  const formattedRuntime = item._formattedRuntime || formatRuntimeLong(item.runtime);
 
   const mvLabelFull = multiverseName(item.multiverse);
   const earthMatch = mvLabelFull.match(/(Earth-[^\s(]+)/);
@@ -981,25 +1041,27 @@ function createSingleCard(item) {
     : "";
 
   const titleBlock = isShow
-    ? `<div class="card-show">${item.show}</div><div class="card-ep-title">${item.title}${nonCanonTag}</div>`
-    : `<div class="card-title">${item.title}${nonCanonTag}</div>`;
+    ? `<div class="card-show">${escapeHtml(item.show)}</div><div class="card-ep-title">${escapeHtml(item.title)}${nonCanonTag}</div>`
+    : `<div class="card-title">${escapeHtml(item.title)}${nonCanonTag}</div>`;
   const sourceLink = createSourceLinkHtml(item.url, `Open ${getDisplayTitle(item)}`);
 
   card.setAttribute("data-phase", getItemPhase(item));
-  const phaseLabel = getItemPhase(item) || "MCU";
+  const rawPhase = getItemPhase(item) || "MCU";
+  const phaseLabel = rawPhase === "Multiverse & Others" ? "Multiverse" : rawPhase;
 
   card.innerHTML = `
     <div class="card-poster-wrapper">
       ${getPosterVisualHtml(item)}
       <div class="card-gradient-overlay"></div>
       <div class="card-top-badges">
-        <span class="card-phase-pill">${phaseLabel}</span>
-        <span class="card-type-pill">${item.type}</span>
+        <span class="card-phase-pill">${escapeHtml(phaseLabel)}</span>
+        <span class="card-type-pill">${escapeHtml(item.type)}</span>
         ${epBadge}
       </div>
       <div class="card-top-actions">
+        <button type="button" class="watchlist-star-btn${safeStorage.isWatchlisted(item.id) ? " is-starred" : ""}" aria-label="${safeStorage.isWatchlisted(item.id) ? "Remove from Watchlist" : "Add to Watchlist"}" aria-pressed="${safeStorage.isWatchlisted(item.id)}" title="Save to Watchlist">★</button>
         <label class="watched-checkbox-label" title="Toggle Watched Status">
-          <input type="checkbox" class="watched-toggle" ${checked ? "checked" : ""} data-id="${item.id}" aria-label="Mark as watched">
+          <input type="checkbox" class="watched-toggle" ${checked ? "checked" : ""} data-id="${escapeAttribute(item.id)}" aria-label="Mark as watched">
           <span class="watched-custom-ring"></span>
         </label>
       </div>
@@ -1019,6 +1081,23 @@ function createSingleCard(item) {
   card.querySelectorAll(".source-link").forEach(link => {
     link.addEventListener("click", event => event.stopPropagation());
   });
+
+  const starBtn = card.querySelector(".watchlist-star-btn");
+  if (starBtn) {
+    starBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const nextStar = !safeStorage.isWatchlisted(item.id);
+      safeStorage.setWatchlisted(item.id, nextStar);
+      starBtn.classList.toggle("is-starred", nextStar);
+      starBtn.setAttribute("aria-pressed", String(nextStar));
+      starBtn.setAttribute("aria-label", nextStar ? "Remove from Watchlist" : "Add to Watchlist");
+      updateWatchlistBadgeCount();
+      if (activePreset === "watchlist") {
+        renderList(filteredData());
+      }
+      showToast(`${nextStar ? "Added to Watchlist" : "Removed from Watchlist"}: ${getDisplayTitle(item)}`);
+    });
+  }
 
   const checkbox = card.querySelector(".watched-toggle");
   const toggleWatched = () => {
@@ -1115,15 +1194,16 @@ function createGroupCard(group) {
   };
 
   const wc0 = watchedCount();
-  const groupPhaseLabel = getItemPhase(firstItem) || "MCU";
+  const rawGroupPhase = getItemPhase(firstItem) || "MCU";
+  const groupPhaseLabel = rawGroupPhase === "Multiverse & Others" ? "Multiverse" : rawGroupPhase;
 
   card.innerHTML = `
     <div class="card-poster-wrapper">
       ${getPosterVisualHtml(firstItem)}
       <div class="card-gradient-overlay"></div>
       <div class="card-top-badges">
-        <span class="card-phase-pill">${groupPhaseLabel}</span>
-        <span class="card-type-pill">${type}</span>
+        <span class="card-phase-pill">${escapeHtml(groupPhaseLabel)}</span>
+        <span class="card-type-pill">${escapeHtml(type)}</span>
         <span class="group-ep-count">${items.length} eps</span>
       </div>
       <div class="card-top-actions">
@@ -1136,7 +1216,7 @@ function createGroupCard(group) {
         </span>
       </div>
       <div class="card-bottom-info">
-        <div class="card-show">${group.show}</div>
+        <div class="card-show">${escapeHtml(group.show)}</div>
         <div class="group-season-label">${seasonLabel}</div>
         <div class="card-meta-row">
           <span class="card-date">${dateRange}</span>
@@ -1310,6 +1390,15 @@ function renderList(data) {
 
   list.innerHTML = "";
 
+  const metaBar = document.getElementById("resultsMetaBar");
+  if (metaBar) {
+    const orderText = sortMode === "chronological" ? "Chronological Order" : "Release Order";
+    const count = data ? data.length : 0;
+    metaBar.textContent = count === fullData.length
+      ? `Showing all ${count} titles • ${orderText}`
+      : `Showing ${count} of ${fullData.length} titles • ${orderText}`;
+  }
+
   if (!data || data.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state-card";
@@ -1431,6 +1520,8 @@ function getDisplayTitle(item) {
   return item.title;
 }
 
+let unlockedBadgesState = null;
+
 function renderPhaseProgress() {
   const phases = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6", "Multiverse & Others"];
   const counts = {};
@@ -1438,15 +1529,48 @@ function renderPhaseProgress() {
     counts[p] = { total: 0, watched: 0 };
   });
 
+  let watchedMultiverseCount = 0;
+  let watchedAll = 0;
+  const formatCounts = {
+    movies: { total: 0, watched: 0 },
+    episodes: { total: 0, watched: 0 },
+    extras: { total: 0, watched: 0 }
+  };
+  const MOVIE_TYPES = new Set(["Marvel Studios", "Sony", "Fox", "New Line Cinema"]);
+
   fullData.forEach(item => {
-    const p = getItemPhase(item);
+    const p = item._phase || getItemPhase(item);
+    const isW = safeStorage.isWatched(item.id);
+    if (isW) {
+      watchedAll++;
+      if (item.multiverse !== 0) watchedMultiverseCount++;
+    }
     if (counts[p]) {
       counts[p].total++;
-      if (safeStorage.isWatched(item.id)) {
+      if (isW) {
         counts[p].watched++;
       }
     }
+    if (isEpisode(item)) {
+      formatCounts.episodes.total++;
+      if (isW) formatCounts.episodes.watched++;
+    } else if (MOVIE_TYPES.has(item.type)) {
+      formatCounts.movies.total++;
+      if (isW) formatCounts.movies.watched++;
+    } else {
+      formatCounts.extras.total++;
+      if (isW) formatCounts.extras.watched++;
+    }
   });
+
+  const formatRow = document.getElementById("formatStatsRow");
+  if (formatRow) {
+    formatRow.innerHTML = `
+      <span class="format-stat-pill">🎬 Movies: <strong>${formatCounts.movies.watched}/${formatCounts.movies.total}</strong></span>
+      <span class="format-stat-pill">📺 Episodes: <strong>${formatCounts.episodes.watched}/${formatCounts.episodes.total}</strong></span>
+      <span class="format-stat-pill">🎞️ Shorts &amp; Extras: <strong>${formatCounts.extras.watched}/${formatCounts.extras.total}</strong></span>
+    `;
+  }
 
   const grid = document.getElementById("phaseProgressGrid");
   if (grid) {
@@ -1505,9 +1629,6 @@ function renderPhaseProgress() {
     id => safeStorage.isWatched(id)
   );
 
-  const watchedMultiverseCount = fullData.filter(
-    item => item.multiverse !== 0 && safeStorage.isWatched(item.id)
-  ).length;
   const badgeMultiverse = watchedMultiverseCount >= 5;
 
   const badgeTva = counts["Phase 4"].total > 0 && counts["Phase 4"].watched === counts["Phase 4"].total;
@@ -1517,26 +1638,47 @@ function renderPhaseProgress() {
   const badgeInfinity = totalInfinity > 0 && watchedInfinity === totalInfinity;
 
   const totalAll = fullData.length;
-  const watchedAll = fullData.filter(item => safeStorage.isWatched(item.id)).length;
   const badgeWatcher = totalAll > 0 && watchedAll === totalAll;
 
-  const updateBadgeClass = (id, unlocked) => {
+  const badgeStates = [
+    { id: "badge-iron-man", name: "Iron Man Initiate", unlocked: badgeIronMan },
+    { id: "badge-avengers", name: "Avenger Assembled", unlocked: badgeAvengers },
+    { id: "badge-multiverse", name: "Multiverse Walker", unlocked: badgeMultiverse },
+    { id: "badge-tva", name: "TVA Agent", unlocked: badgeTva },
+    { id: "badge-infinity", name: "Infinity Conqueror", unlocked: badgeInfinity },
+    { id: "badge-watcher", name: "Ultimate Watcher", unlocked: badgeWatcher }
+  ];
+
+  const isFirstRun = unlockedBadgesState === null;
+  if (isFirstRun) unlockedBadgesState = new Map();
+
+  let unlockedCount = 0;
+  badgeStates.forEach(({ id, name, unlocked }) => {
+    if (unlocked) unlockedCount++;
     const el = document.getElementById(id);
     if (el) el.classList.toggle("unlocked", unlocked);
-  };
+    const prev = unlockedBadgesState.get(id);
+    if (!isFirstRun && !prev && unlocked) {
+      showToast(`🏆 Achievement Unlocked: ${name}!`, { duration: 5000 });
+    }
+    unlockedBadgesState.set(id, unlocked);
+  });
 
-  updateBadgeClass("badge-iron-man", badgeIronMan);
-  updateBadgeClass("badge-avengers", badgeAvengers);
-  updateBadgeClass("badge-multiverse", badgeMultiverse);
-  updateBadgeClass("badge-tva", badgeTva);
-  updateBadgeClass("badge-infinity", badgeInfinity);
-  updateBadgeClass("badge-watcher", badgeWatcher);
+  const summaryPill = document.getElementById("dashboardSummaryPill");
+  if (summaryPill) {
+    summaryPill.textContent = `🏆 ${unlockedCount}/${badgeStates.length} Trophies • ${watchedAll}/${totalAll} Watched`;
+  }
 }
 
 function updateStats() {
-  const watchedItems = fullData.filter(item => safeStorage.isWatched(item.id));
-  const totalRuntime = fullData.reduce((s, item) => s + (Number(item.runtime) || 0), 0);
-  const watchedRuntime = watchedItems.reduce((s, item) => s + (Number(item.runtime) || 0), 0);
+  const totalRuntime = cachedTotalRuntime || fullData.reduce((s, item) => s + (Number(item.runtime) || 0), 0);
+  let watchedRuntime = 0;
+  for (let i = 0; i < fullData.length; i++) {
+    const item = fullData[i];
+    if (safeStorage.isWatched(item.id)) {
+      watchedRuntime += Number(item.runtime) || 0;
+    }
+  }
   const remainingRuntime = Math.max(0, totalRuntime - watchedRuntime);
   const percent = totalRuntime ? Math.min(100, Math.round((watchedRuntime / totalRuntime) * 100)) : 0;
 
@@ -1620,11 +1762,11 @@ function matchesSearchQuery(item, query) {
 
   const normQuery = normalizeSearchText(query);
 
-  const displayTitle = getDisplayTitle(item);
-  const displayTitleNorm = normalizeSearchText(displayTitle);
-  const rawTitleNorm = normalizeSearchText(item.title || "");
-  const showNameNorm = normalizeSearchText(item.show || "");
-  const year = item.release_date ? String(item.release_date).substring(0, 4) : "";
+  const displayTitle = item._displayTitle || getDisplayTitle(item);
+  const displayTitleNorm = item._normDisplay ?? normalizeSearchText(displayTitle);
+  const rawTitleNorm = item._normTitle ?? normalizeSearchText(item.title || "");
+  const showNameNorm = item._normShow ?? normalizeSearchText(item.show || "");
+  const year = item._year ?? (item.release_date ? String(item.release_date).substring(0, 4) : "");
 
   // 1. Direct normalized substring match or exact release year match
   if (
@@ -1684,7 +1826,10 @@ function filteredData() {
     const canonMatch = canonVals.length === 0 || canonVals.includes(itemCanonStr);
     const mvMatch = mvVals.length === 0 || mvVals.includes(String(item.multiverse));
     const journeyMatch = !activeJourney || matchesJourney(item, activeJourney);
-    const presetMatch = activePreset !== "infinity" || ["Phase 1", "Phase 2", "Phase 3"].includes(getItemPhase(item));
+    const presetMatch =
+      activePreset === "infinity"
+        ? ["Phase 1", "Phase 2", "Phase 3"].includes(item._phase || getItemPhase(item))
+        : (activePreset === "watchlist" ? safeStorage.isWatchlisted(item.id) : true);
 
     return matchesSearchQuery(item, query)
       && (!hideWatched || !isWatched)
@@ -1695,7 +1840,7 @@ function filteredData() {
     if (sortMode === "chronological") {
       result = (a.chronology ?? Infinity) - (b.chronology ?? Infinity);
     } else {
-      result = new Date(a.release_date) - new Date(b.release_date);
+      result = (a._ts ?? Date.parse(a.release_date)) - (b._ts ?? Date.parse(b.release_date));
     }
     return sortDirection === "desc" ? -result : result;
   });
@@ -2114,9 +2259,20 @@ function encodeProgress() {
       totalRuntime: stats.totalRuntime,
       percent: stats.percent
     },
-    watched
+    watched,
+    watchlist: safeStorage.getWatchlistIds()
   };
-  return "MCUNEXUS:v2:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const json = JSON.stringify(payload);
+  let b64;
+  if (typeof TextEncoder !== "undefined") {
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    b64 = btoa(bin);
+  } else {
+    b64 = btoa(unescape(encodeURIComponent(json)));
+  }
+  return "MCUNEXUS:v2:" + b64;
 }
 
 function decodeProgress(code) {
@@ -2126,12 +2282,23 @@ function decodeProgress(code) {
 
   // 1. Check v2 structured format or raw JSON
   let watchedIds = null;
+  let watchlistIds = null;
   if (cleanCode.startsWith("MCUNEXUS:v2:")) {
     try {
-      const jsonStr = decodeURIComponent(escape(atob(cleanCode.slice(12))));
+      const rawBin = atob(cleanCode.slice(12));
+      let jsonStr;
+      if (typeof TextDecoder !== "undefined") {
+        const bytes = Uint8Array.from(rawBin, c => c.charCodeAt(0));
+        jsonStr = new TextDecoder().decode(bytes);
+      } else {
+        jsonStr = decodeURIComponent(escape(rawBin));
+      }
       const payload = JSON.parse(jsonStr);
       if (payload && Array.isArray(payload.watched)) {
         watchedIds = payload.watched;
+      }
+      if (payload && Array.isArray(payload.watchlist)) {
+        watchlistIds = payload.watchlist;
       }
     } catch {
       return false;
@@ -2144,6 +2311,9 @@ function decodeProgress(code) {
       } else if (payload && Array.isArray(payload.w)) {
         watchedIds = payload.w;
       }
+      if (payload && Array.isArray(payload.watchlist)) {
+        watchlistIds = payload.watchlist;
+      }
     } catch {
       return false;
     }
@@ -2154,6 +2324,11 @@ function decodeProgress(code) {
     fullData.forEach(item => {
       safeStorage.setWatched(item.id, watchedSet.has(item.id));
     });
+    if (watchlistIds !== null) {
+      const wlSet = new Set(watchlistIds);
+      fullData.forEach(item => safeStorage.setWatchlisted(item.id, wlSet.has(item.id)));
+      updateWatchlistBadgeCount();
+    }
     return true;
   }
 
@@ -2232,6 +2407,10 @@ function closeProgressModal() {
   }
 }
 
+document.getElementById("introBackupBtn")?.addEventListener("click", () => {
+  openProgressModal("export");
+});
+
 document.getElementById("exportProgressBtn")?.addEventListener("click", () => {
   closeAllDropdowns();
   openProgressModal("export");
@@ -2255,14 +2434,31 @@ document.getElementById("importCode")?.addEventListener("input", () => {
   }
 });
 
-document.getElementById("copyCodeBtn")?.addEventListener("click", () => {
+document.getElementById("copyCodeBtn")?.addEventListener("click", async () => {
   const textarea = document.getElementById("progressCode");
-  navigator.clipboard.writeText(textarea.value).then(() => {
-    const btn = document.getElementById("copyCodeBtn");
+  const btn = document.getElementById("copyCodeBtn");
+  if (!textarea || !btn) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(textarea.value);
+      copied = true;
+    }
+  } catch {
+    copied = false;
+  }
+  if (!copied) {
+    textarea.focus();
+    textarea.select();
+    try { copied = document.execCommand("copy"); } catch { copied = false; }
+  }
+  if (copied) {
     btn.textContent = "Copied!";
     showToast("Progress code copied to clipboard!");
     setTimeout(() => { btn.textContent = "Copy Code"; }, 2000);
-  });
+  } else {
+    showToast("Select and copy the code manually.");
+  }
 });
 
 document.getElementById("downloadSummaryCardBtn")?.addEventListener("click", downloadProgressSummaryCard);
@@ -2408,7 +2604,7 @@ function showBadgeDetails(badgeId) {
     const checklistItemsHtml = checklistData.map(c => `
       <div class="checklist-item ${c.isWatched ? 'checked' : 'locked'}">
         <span class="chk-status">${c.isWatched ? '✅' : '🔒'}</span>
-        <span>${c.title}</span>
+        <span>${escapeHtml(c.title)}</span>
       </div>
     `).join("");
 
@@ -2439,7 +2635,7 @@ function showBadgeDetails(badgeId) {
 
     // Compile recently/qualifying watched items (up to 5)
     const recentWatchedHtml = watchedQualifying.slice(-5).reverse().map(item => `
-      <div class="recent-item" title="${getDisplayTitle(item)}">✓ ${getDisplayTitle(item)}</div>
+      <div class="recent-item" title="${escapeAttribute(getDisplayTitle(item))}">✓ ${escapeHtml(getDisplayTitle(item))}</div>
     `).join("") || `<div class="recent-item" style="font-style: italic; opacity: 0.6;">No qualifying entries watched yet.</div>`;
 
     progressHtml = `
@@ -2648,6 +2844,25 @@ function initJourneyTracker() {
   window.updateJourneyUI = function () {
     journeyPills.forEach(pill => {
       const journey = pill.dataset.journey;
+      const jItems = fullData.filter(item => matchesJourney(item, journey));
+      const jWatched = jItems.filter(item => safeStorage.isWatched(item.id)).length;
+      let progEl = pill.querySelector(".journey-pill-progress");
+      if (!progEl) {
+        progEl = document.createElement("span");
+        progEl.className = "journey-pill-progress";
+        pill.appendChild(progEl);
+      }
+      if (jItems.length > 0 && jWatched === jItems.length) {
+        progEl.textContent = "✓";
+        progEl.classList.add("is-complete");
+      } else if (jWatched > 0) {
+        progEl.textContent = `${jWatched}/${jItems.length}`;
+        progEl.classList.remove("is-complete");
+      } else {
+        progEl.textContent = "";
+        progEl.classList.remove("is-complete");
+      }
+
       if (activeJourney === journey) {
         pill.classList.add("active");
         const colors = journeyColors[journey];
@@ -2754,10 +2969,54 @@ function initJourneyTracker() {
   window.updateJourneyUI();
 }
 
+function scrollToItemCard(itemId) {
+  let card = document.querySelector(`.mcu-card[data-id="${itemId}"]`);
+  if (!card) {
+    const epRow = document.querySelector(`.episode-row[data-id="${itemId}"]`);
+    if (epRow) {
+      const parentGroup = epRow.closest(".group-card");
+      if (parentGroup) {
+        const epList = parentGroup.querySelector(".episode-list");
+        if (epList && epList.hidden) {
+          epList.hidden = false;
+          parentGroup.classList.add("is-expanded");
+          const firstEp = epList.querySelector(".episode-row[data-id]");
+          const showName = parentGroup.getAttribute("data-group-show");
+          if (showName && firstEp) {
+            expandedGroups.add(`${showName}|${firstEp.getAttribute("data-id")}`);
+          }
+        }
+      }
+      card = epRow;
+    }
+  }
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.style.transition = "transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease";
+    card.style.boxShadow = "0 0 25px var(--accent)";
+    card.style.borderColor = "var(--accent)";
+    card.style.transform = "scale(1.03)";
+    setTimeout(() => {
+      card.style.transform = "";
+      card.style.boxShadow = "";
+      card.style.borderColor = "";
+    }, 1200);
+  }
+}
+
 function updateNextUpBanner(data) {
   const banner = document.getElementById("nextUpBanner");
   const floatingPill = document.getElementById("floatingNextUpPill");
   if (!banner) return;
+
+  const metaBar = document.getElementById("resultsMetaBar");
+  if (metaBar) {
+    const orderText = sortMode === "chronological" ? "Chronological Order" : "Release Order";
+    const count = data ? data.length : 0;
+    metaBar.textContent = count === fullData.length
+      ? `Showing all ${count} titles • ${orderText}`
+      : `Showing ${count} of ${fullData.length} titles • ${orderText}`;
+  }
 
   if (!data || data.length === 0) {
     banner.classList.add("hidden");
@@ -2770,7 +3029,7 @@ function updateNextUpBanner(data) {
     if (sortMode === "chronological") {
       return (a.chronology ?? Infinity) - (b.chronology ?? Infinity);
     }
-    return new Date(a.release_date).getTime() - new Date(b.release_date).getTime();
+    return (a._ts ?? Date.parse(a.release_date)) - (b._ts ?? Date.parse(b.release_date));
   });
 
   const nextUnwatched = viewingCandidates.find(item => !safeStorage.isWatched(item.id));
@@ -2799,40 +3058,7 @@ function updateNextUpBanner(data) {
 
       const nextContent = document.getElementById("floating-next-content");
       if (nextContent) {
-        nextContent.onclick = () => {
-          let card = document.querySelector(`.mcu-card[data-id="${nextUnwatched.id}"]`);
-          if (!card) {
-            const epRow = document.querySelector(`.episode-row[data-id="${nextUnwatched.id}"]`);
-            if (epRow) {
-              const parentGroup = epRow.closest(".group-card");
-              if (parentGroup) {
-                const epList = parentGroup.querySelector(".episode-list");
-                if (epList && epList.hidden) {
-                  epList.hidden = false;
-                  parentGroup.classList.add("is-expanded");
-                  const firstEp = epList.querySelector(".episode-row[data-id]");
-                  const showName = parentGroup.getAttribute("data-group-show");
-                  if (showName && firstEp) {
-                    expandedGroups.add(`${showName}|${firstEp.getAttribute("data-id")}`);
-                  }
-                }
-              }
-              card = epRow;
-            }
-          }
-          if (card) {
-            card.scrollIntoView({ behavior: "smooth", block: "center" });
-            card.style.transition = "transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease";
-            card.style.boxShadow = "0 0 25px var(--accent)";
-            card.style.borderColor = "var(--accent)";
-            card.style.transform = "scale(1.03)";
-            setTimeout(() => {
-              card.style.transform = "";
-              card.style.boxShadow = "";
-              card.style.borderColor = "";
-            }, 1200);
-          }
-        };
+        nextContent.onclick = () => scrollToItemCard(nextUnwatched.id);
       }
 
       const nextCheck = document.getElementById("floating-next-check");
@@ -2931,7 +3157,8 @@ function updateNextUpBanner(data) {
         </div>
       </div>
       <div class="next-up-actions">
-        <button class="next-up-btn next-up-btn-primary" id="nextUpWatchedBtn">
+        <button class="next-up-btn next-up-btn-secondary" id="nextUpLocateBtn" type="button">Locate</button>
+        <button class="next-up-btn next-up-btn-primary" id="nextUpWatchedBtn" type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
@@ -2940,6 +3167,10 @@ function updateNextUpBanner(data) {
       </div>
     </div>
   `;
+
+  banner.querySelector("#nextUpLocateBtn")?.addEventListener("click", () => {
+    scrollToItemCard(nextUnwatched.id);
+  });
 
   const watchedBtn = banner.querySelector("#nextUpWatchedBtn");
 
@@ -3436,6 +3667,8 @@ function initQuickStartBar() {
       } else if (preset === "mainline") {
         activePreset = "mainline";
         setPanelValues("#multiverseFilter", ["0"]);
+      } else if (preset === "watchlist") {
+        activePreset = "watchlist";
       } else {
         activePreset = null;
         const hideEl = document.getElementById("hideWatched");
@@ -3451,7 +3684,53 @@ function initQuickStartBar() {
   });
 
   updatePresetPillsUI();
+  updateWatchlistBadgeCount();
 }
+
+function updateWatchlistBadgeCount() {
+  const badge = document.getElementById("watchlistCountBadge");
+  if (!badge) return;
+  const count = safeStorage.getWatchlistIds().length;
+  badge.textContent = count > 0 ? `(${count})` : "";
+}
+
+// ─── Two-Step Safe Progress Reset ───
+(() => {
+  const resetBtn = document.getElementById("resetAllProgressBtn");
+  if (!resetBtn) return;
+  let resetTimer = null;
+  resetBtn.addEventListener("click", () => {
+    if (resetBtn.dataset.confirming !== "1") {
+      resetBtn.dataset.confirming = "1";
+      resetBtn.textContent = "Confirm Reset? (Click again)";
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        resetBtn.dataset.confirming = "";
+        resetBtn.textContent = "Reset All Watch Progress";
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetBtn.dataset.confirming = "";
+    resetBtn.textContent = "Reset All Watch Progress";
+
+    const prevWatchedIds = fullData.filter(it => safeStorage.isWatched(it.id)).map(it => it.id);
+    fullData.forEach(it => safeStorage.setWatched(it.id, false));
+    closeProgressModal();
+    renderList(filteredData());
+    updateStats();
+    showToast(`Cleared ${prevWatchedIds.length} watched titles`, {
+      undoLabel: "Undo",
+      duration: 6000,
+      onUndo: () => {
+        const prevSet = new Set(prevWatchedIds);
+        fullData.forEach(it => safeStorage.setWatched(it.id, prevSet.has(it.id)));
+        renderList(filteredData());
+        updateStats();
+      }
+    });
+  });
+})();
 
 // ─── Shareable Progress Summary Card (PNG) ───
 function downloadProgressSummaryCard() {
@@ -3473,11 +3752,14 @@ function downloadProgressSummaryCard() {
   ctx.fillRect(0, 0, 800, 420);
 
   // Subtle accent glow
+  ctx.save();
+  ctx.globalAlpha = 0.25;
   const glow = ctx.createRadialGradient(680, 70, 10, 680, 70, 260);
-  glow.addColorStop(0, accent + "44");
+  glow.addColorStop(0, accent);
   glow.addColorStop(1, "transparent");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 800, 420);
+  ctx.restore();
 
   // Header
   ctx.fillStyle = "#ffffff";

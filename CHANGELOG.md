@@ -2,6 +2,28 @@
 
 All notable changes, additions, removals, and repository patches for **MCU Nexus** will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.5.3] — 2026-11-30
+### ✨ Added
+- **Road to Avengers: Doomsday (`doomsday.html`)**: Added a dedicated preparation hub featuring a live countdown to December 18, 2026, custom Latverian Emerald & Obsidian theme + hero artwork (`assets/doomsday-hero.jpg`), 3 preparation paths (*Speedrun Core*, *Theatrical Essentials*, *Complete Multiverse*), weekly pacing calculator, chaptered bulk toggles, and `.ics` calendar export synced with `localStorage`.
+- **Personal Watchlist (`★`) & Quick-Start Presets**: Added per-card bookmarking (`mcu_watchlist`), a **⭐ My Watchlist** filter, and 1-click Quick-Start preset pills (*Marvel Studios*, *Infinity Saga*, *Mainline MCU 616*), with backward-compatible V2 backup support.
+- **Bulk Actions & Undo Toasts**: Added **Mark All / Unmark** on TV group cards, **Mark Phase** in the Dashboard, a 4-second **Undo** toast on watch toggles, and a two-step **Reset All Watch Progress** control.
+- **Achievement Notifications & Format Breakdown**: Added celebratory toasts when unlocking trophies, a **Movies / Episodes / Shorts & Extras** breakdown in the Dashboard, and **Download Progress Card (PNG)** in Export Progress.
+- **Calendar Export & Recently Released (`upcoming.html`)**: Added **📅 Add to Calendar (`.ics`)** buttons on dated upcoming releases and separated past-dated 2026 releases into a **Recently Released** section.
+- **Technical SEO (`robots.txt`, `sitemap.xml`, JSON-LD)**: Added `robots.txt`, `sitemap.xml`, self-referencing canonical URLs, absolute Open Graph tags, `WebApplication` schema on `index.html`, and `FAQPage` schema on `faq.html`.
+
+### ⚡ Performance & UI/UX
+- **In-Memory Caching & Progressive Rendering**: Added `watchedCache` and `prepareDataCache()` in `script.js`, chunked `renderList()` into `requestAnimationFrame` batches, and switched Google Fonts + `data.js`/`script.js` to non-blocking loading.
+- **Scroll & Card Polish**: Aligned `contain-intrinsic-size` (`222px`/`188px`), removed per-card `backdrop-filter` and infinite `fallbackPulse` animations, replaced canvas `shadowBlur` with pre-rendered radial-gradient sprites, eliminated duplicate fallback card titles, and refined first-screen hierarchy with `#nextUpBanner` promoted and a **Locate** jump action.
+- **Accessibility & Responsive Fixes**: Wrapped primary content in `<main>`, converted `.theme-dot`, `.scroll-map-node`, and `#floating-next-content` to `<button type="button">`, fixed mobile topbar/theme-pill overlap, and docked floating progress/Next-Up pills at the bottom on `<= 900px`.
+
+### 🛠️ Fixed
+- **Next-Up Queue Sorting**: Fixed `updateNextUpBanner()` to sort by `chronology` and `release_date` so descending (`New → Old`) mode always recommends the earliest unwatched title.
+- **Broken TMDB Poster Requests**: Removed 35 dead `404` TMDB URLs from `POSTER_MAP` and fixed `body.view-list` CSS selectors to match current card classes.
+- **Empty State & Modal Escaping**: Added `.empty-state-card` with a reset action when search/filters return zero results, replaced native validation popups with inline `#importFeedback`, and hardened HTML escaping + `TextEncoder`/`TextDecoder` V2 codecs.
+- **Data & Journey Accuracy**: Fixed duplicate `chronology: 741` on *The Fantastic Four: First Steps* (`742` + `Phase 6` override) and tightened `matchesJourney()` to avoid loose `avengers` substring false positives.
+
+---
+
 ## [1.5.2] — 2026-10-19
 ### ✨ PWA & Offline
 - **Progressive Web App Manifest (`manifest.json`)**: Added a full Web App Manifest with Arc Reactor SVG and PNG icons, maskable icon definitions, and application shortcuts for installation on mobile and desktop.

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mcunexus.vercel.app/sitemap.xml
+

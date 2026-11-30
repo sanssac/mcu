@@ -18,7 +18,9 @@
 - **Dark / Light Mode** — Seamless theme toggle with system-preference detection.
 - **Print View** — Generate a clean, print-optimized layout of the entire watch order.
 - **Show Status Tracker** — Track the broadcast status of all MCU Disney+ shows.
-- **Upcoming Releases** — A dedicated page for future MCU titles with countdowns.
+- **Upcoming Releases & Calendar Export** — A dedicated page for future MCU titles with countdowns and `.ics` calendar downloads.
+- **Road to Avengers: Doomsday (`doomsday.html`)** — Dedicated preparation hub with live countdown, 3 watch paths (*Speedrun*, *Theatrical Essentials*, *Complete Multiverse*), and weekly pacing calculator.
+- **Personal Watchlist & Quick-Start Presets** — Bookmark titles with `★`, filter by *Marvel Studios*, *Infinity Saga*, or *Mainline MCU (616)*, and export a shareable PNG progress card.
 - **Fully Offline** — No external APIs, no CDN dependencies, no server required. Open the HTML files directly and everything works.
 
 ---
@@ -54,9 +56,15 @@ npx serve .
 ```
 mcu/
 ├── index.html          # Main viewing order page with timeline & dashboard
+├── doomsday.html       # Road to Avengers: Doomsday countdown & prep hub
 ├── shows.html          # Disney+ show status tracker
-├── upcoming.html       # Upcoming MCU releases
+├── upcoming.html       # Upcoming MCU releases & .ics calendar export
 ├── faq.html            # Frequently asked questions
+├── changelog.html      # Interactive version changelog
+├── mcu-viewing-order.html # SEO viewing order guide
+├── robots.txt          # Search engine crawl directives
+├── sitemap.xml         # XML sitemap for all pages
+├── sw.js               # Offline PWA Service Worker (v1.5.3)
 ├── style.css           # Complete stylesheet (themes, layouts, animations)
 ├── script.js           # Main application logic (tracking, filtering, UI)
 ├── data.js             # MCU titles database (movies, shows, specials)

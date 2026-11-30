@@ -8,11 +8,12 @@
   <meta name="description"
     content="Documenting additions, removals, and improvements to the MCU Nexus viewing tracker and GitHub repository.">
   <title>Changelog — MCU Nexus</title>
+  <link rel="canonical" href="https://mcunexus.vercel.app/changelog.html">
   <meta property="og:title" content="MCU Nexus — Changelog">
   <meta property="og:description"
     content="Explore interactive logs of timeline additions, removals, updates, and feature improvements.">
-  <meta property="og:image" content="mcu-embed.png">
-  <meta property="og:url" content="./changelog.html">
+  <meta property="og:image" content="https://mcunexus.vercel.app/mcu-embed.png">
+  <meta property="og:url" content="https://mcunexus.vercel.app/changelog.html">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.json">
@@ -23,8 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1.5.2">
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="style.css?v=1.5.3">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -193,6 +195,41 @@
 
     <!-- Timeline Container -->
     <div id="changelogTimeline" class="changelog-timeline">
+
+      <!-- v1.5.3 Entry -->
+      <div class="timeline-card" data-version="1.5.3">
+        <div class="timeline-node" aria-hidden="true"></div>
+        <div class="timeline-item-card">
+          <div class="timeline-meta">
+            <span class="timeline-date">November 30, 2026</span>
+            <span class="timeline-version">v1.5.3</span>
+          </div>
+          <h2 class="timeline-title">Road to Doomsday Hub, Personal Watchlist, Performance Overhaul &amp; SEO Release</h2>
+          <p class="timeline-desc">Launched the dedicated Avengers: Doomsday preparation page with custom theme &amp; hero artwork, added personal watchlist bookmarking, quick-start presets, bulk phase/season actions, undo toasts, PNG progress cards, in-memory storage caching, and full technical SEO.</p>
+          <div class="timeline-change-list">
+            <div class="change-item" data-type="added">
+              <span class="change-tag change-tag-added">Added</span>
+              <div class="change-details">Launched <code>doomsday.html</code> featuring a live December 18, 2026 countdown, custom Latverian Emerald theme &amp; hero artwork, 3 preparation paths (Speedrun, Theatrical Essentials, Complete Multiverse), weekly pacing calculator, and <code>.ics</code> calendar export.</div>
+            </div>
+            <div class="change-item" data-type="added">
+              <span class="change-tag change-tag-added">Added</span>
+              <div class="change-details">Implemented Personal Watchlist (<code>★</code>) bookmarking, Quick-Start view presets, Dashboard Movies/Episodes/Shorts breakdown, Achievement Unlock toasts, 4-second Undo toasts, two-step safe progress reset, and Download Progress Card (PNG).</div>
+            </div>
+            <div class="change-item" data-type="improved">
+              <span class="change-tag change-tag-improved">Performance</span>
+              <div class="change-details">Added in-memory <code>watchedCache</code> and <code>prepareDataCache()</code>, progressive <code>requestAnimationFrame</code> card batching, offscreen canvas glow sprites, non-blocking font/script loading, and tightened card proportions (<code>220px</code>/<code>186px</code>) without duplicate fallback text.</div>
+            </div>
+            <div class="change-item" data-type="improved">
+              <span class="change-tag change-tag-improved">SEO &amp; A11y</span>
+              <div class="change-details">Added <code>robots.txt</code>, <code>sitemap.xml</code>, canonical URLs, <code>WebApplication</code> + <code>FAQPage</code> JSON-LD, <code>&lt;main&gt;</code> landmarks, keyboard-accessible buttons, and bottom-docked mobile progress controls.</div>
+            </div>
+            <div class="change-item" data-type="fixed">
+              <span class="change-tag change-tag-fixed">Fixed</span>
+              <div class="change-details">Fixed descending Next-Up sorting (<code>chronology</code>/<code>release_date</code>), removed 35 dead <code>404</code> TMDB poster URLs, updated <code>body.view-list</code> CSS selectors, added zero-results empty state, resolved duplicate <code>chronology: 741</code>, and hardened HTML escaping + <code>TextEncoder</code> backup codecs.</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- v1.5.2 Entry -->
       <div class="timeline-card" data-version="1.5.2">

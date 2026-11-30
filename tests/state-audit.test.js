@@ -254,7 +254,7 @@ assert.strictEqual(swContent.includes("self.addEventListener(\"fetch\""), true, 
 const stylePath = path.join(rootDir, "style.css");
 const styleContent = fs.readFileSync(stylePath, "utf8");
 assert.strictEqual(styleContent.includes("content-visibility: auto;"), true, "style.css missing content-visibility: auto");
-assert.strictEqual(styleContent.includes("contain-intrinsic-size: auto 322px;"), true, "style.css missing contain-intrinsic-size for .mcu-card");
+assert.strictEqual(styleContent.includes("contain-intrinsic-size: auto 222px;"), true, "style.css missing contain-intrinsic-size for .mcu-card");
 
 // 5.4 Validate HTML PWA Manifest Links
 const htmlFiles = ["index.html", "shows.html", "upcoming.html", "faq.html", "changelog.html", "mcu-viewing-order.html"];

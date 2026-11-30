@@ -1,10 +1,10 @@
 /**
  * MCU Nexus — Progressive Web App Service Worker
- * Version: v1.5.2
+ * Version: v1.5.3
  * Provides offline caching, network-resilient fallbacks, and instant PWA loading.
  */
 
-const CACHE_NAME = "mcu-nexus-v1.5.2";
+const CACHE_NAME = "mcu-nexus-v1.5.3";
 const FONT_CACHE_NAME = "mcu-nexus-fonts-v1";
 const IMAGE_CACHE_NAME = "mcu-nexus-images-v1";
 
@@ -17,11 +17,11 @@ const CORE_ASSETS = [
   "./faq.html",
   "./changelog.html",
   "./mcu-viewing-order.html",
-  "./style.css?v=1.5.2",
+  "./style.css?v=1.5.3",
   "./style.css",
-  "./script.js?v=1.5.2",
+  "./script.js?v=1.5.3",
   "./script.js",
-  "./data.js?v=1.5.2",
+  "./data.js?v=1.5.3",
   "./data.js",
   "./manifest.json",
   "./favicon/icon.svg",
@@ -51,7 +51,8 @@ const CORE_ASSETS = [
   "./assets/silhouettes/reactor.webp",
   "./assets/silhouettes/shield.webp",
   "./assets/silhouettes/web.webp",
-  "./assets/hero-silhouette.webp"
+  "./assets/hero-silhouette.webp",
+  "./assets/doomsday-hero.jpg"
 ];
 
 // ─── Install Event: Pre-cache Core Shell ───

@@ -8,11 +8,12 @@
   <meta name="description"
     content="Check renewal, cancellation, and release status for all Marvel Cinematic Universe television series and streaming episodes.">
   <title>Show Status — MCU Viewing Order</title>
+  <link rel="canonical" href="https://mcunexus.vercel.app/shows.html">
   <meta property="og:title" content="MCU Television Series Status & Renewals">
   <meta property="og:description"
     content="Track cancellation and renewal status for all Disney+, Netflix, and television series inside the MCU.">
-  <meta property="og:image" content="mcu-embed.png">
-  <meta property="og:url" content="./shows.html">
+  <meta property="og:image" content="https://mcunexus.vercel.app/mcu-embed.png">
+  <meta property="og:url" content="https://mcunexus.vercel.app/shows.html">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.json">
@@ -23,8 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1.5.2">
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="style.css?v=1.5.3">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -55,8 +57,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 24px;
-      border-radius: var(--radius-lg);
     }
 
     .section-header {
@@ -383,7 +383,7 @@
     </footer>
 
   </div>
-  <script src="data.js?v=1.5.2"></script>
+  <script src="data.js?v=1.5.3"></script>
   <script>
     const SOURCE_TINTS = {
       "Disney+": "#7b7cf8",

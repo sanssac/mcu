@@ -8,11 +8,12 @@
   <meta name="description"
     content="Find answers to frequently asked questions about the Marvel Cinematic Universe viewing orders, timeline chronological logic, and canon status details.">
   <title>FAQ — MCU Nexus</title>
+  <link rel="canonical" href="https://mcunexus.vercel.app/faq.html">
   <meta property="og:title" content="MCU Nexus — Frequently Asked Questions">
   <meta property="og:description"
     content="Get clarifications on chronological logic, multiverse crossovers, and canon timelines in the MCU.">
-  <meta property="og:image" content="mcu-embed.png">
-  <meta property="og:url" content="./faq.html">
+  <meta property="og:image" content="https://mcunexus.vercel.app/mcu-embed.png">
+  <meta property="og:url" content="https://mcunexus.vercel.app/faq.html">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.json">
@@ -23,8 +24,41 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1.5.2">
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="style.css?v=1.5.3">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is MCU Nexus?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MCU Nexus is an interactive MCU watch-order dashboard to track progress across movies, TV shows, shorts, and specials in release or chronological order."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I watch in Release Order or Chronological Order?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "First-time viewers should choose Release Order to preserve post-credits reveals; returning fans can use Chronological Order for a story-timeline rewatch."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is my watch progress saved?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "All watch progress, watchlists, and theme preferences are stored locally in your browser via localStorage and can be exported or imported anytime."
+        }
+      }
+    ]
+  }
+  </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -162,6 +196,12 @@
       to {
         opacity: 1;
         transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .faq-list {
+        padding: 6px 18px;
       }
     }
   </style>
