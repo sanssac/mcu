@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./index.html",
   "./shows.html",
   "./upcoming.html",
+  "./doomsday.html",
   "./faq.html",
   "./changelog.html",
   "./mcu-viewing-order.html",

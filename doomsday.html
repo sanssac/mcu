@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#eef1f6" id="theme-color-meta">
+  <meta name="description"
+    content="Countdown to Avengers: Doomsday (December 18, 2026) and your essential Road to Doomsday MCU watchlist tracker.">
+  <title>Avengers: Doomsday — MCU Nexus</title>
+  <meta property="og:title" content="Road to Avengers: Doomsday — MCU Nexus">
+  <meta property="og:description"
+    content="Live countdown to Avengers: Doomsday and interactive essential Multiverse Saga watchlist synced with your MCU Nexus progress.">
+  <meta property="og:image" content="mcu-embed.png">
+  <meta property="og:url" content="./doomsday.html">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon/icon.svg">
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
+  <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
+  <script>(function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); if (t === 'dark') { document.documentElement.classList.add('dark'); var m = document.getElementById('theme-color-meta'); if (m) m.content = '#08090e'; } var mood = localStorage.getItem('mcu_mood_theme'); if (mood && mood !== 'classic' && t === 'dark') { document.documentElement.classList.add('theme-' + mood); } } catch (e) {} })()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.5.2">
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <style>
+    .doomsday-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doomsday-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .doomsday-hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+
+    .doomsday-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 68ch;
+    }
+
+    .doomsday-countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 1fr));
+      gap: 12px;
+      max-width: 520px;
+    }
+
+    .countdown-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(134, 134, 139, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    body.dark .countdown-box {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .countdown-value {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .countdown-label {
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .doomsday-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .doomsday-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(134, 134, 139, 0.1);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .doomsday-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .doomsday-btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .doomsday-btn-primary:hover {
+      background: var(--accent);
+      opacity: 0.92;
+      color: #ffffff;
+    }
+
+    .readiness-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .readiness-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .readiness-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .readiness-stats {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .readiness-bar-bg {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(134, 134, 139, 0.15);
+      overflow: hidden;
+    }
+
+    .readiness-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary, var(--accent)));
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .watchlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .doomsday-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    body.dark .doomsday-item {
+      background: rgba(28, 28, 30, 0.5);
+    }
+
+    .doomsday-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .doomsday-item.is-watched {
+      opacity: 0.72;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .doomsday-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .doomsday-item-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .doomsday-item-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .doomsday-item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .doomsday-item-reason {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .doomsday-check {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 520px) {
+      .doomsday-countdown {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hero-bg-decorations" aria-hidden="true">
+    <div class="hero-bg-art hero-bg-1"></div>
+    <div class="hero-bg-art hero-bg-2"></div>
+    <div class="hero-bg-art hero-bg-3"></div>
+  </div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <a href="index.html" class="brand-mark" aria-label="MCU Nexus Home">
+          <svg class="arc-logo-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="arc-ring-outer" cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" />
+            <circle class="arc-ring-inner" cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1"
+              stroke-dasharray="10 4" />
+            <polygon class="arc-core" points="16,10 22,20 10,20" fill="currentColor" />
+            <circle cx="16" cy="16" r="2.5" fill="#ffffff" />
+          </svg>
+        </a>
+        <a href="index.html" class="brand-text-link"><span class="brand-text">
+            <strong>MCU Nexus</strong>
+          </span></a>
+      </div>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="index.html">Viewing Order</a>
+        <a href="upcoming.html">Upcoming</a>
+        <a href="doomsday.html" aria-current="page">Doomsday</a>
+        <a href="shows.html">Show Status</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="menu-toggle">
+          <button id="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="dropdown">
+            <svg id="hamburger-icon" class="hamburger-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
+              stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <line x1="2" y1="4.5" x2="14" y2="4.5" />
+              <line x1="2" y1="8" x2="14" y2="8" />
+              <line x1="2" y1="11.5" x2="14" y2="11.5" />
+            </svg>
+          </button>
+          <div id="dropdown" class="dropdown hidden">
+            <a href="index.html">
+              <img src="assets/menubar/home.svg" class="dropdown-icon" alt="">
+              <span>Viewing Order</span>
+            </a>
+            <a href="mcu-viewing-order.html">
+              <img src="assets/menubar/articles.svg" class="dropdown-icon" alt="">
+              <span>Viewing Guide</span>
+            </a>
+            <a href="upcoming.html">
+              <img src="assets/menubar/articles.svg" class="dropdown-icon" alt="">
+              <span>Upcoming</span>
+            </a>
+            <a href="doomsday.html" aria-current="page">
+              <img src="assets/menubar/articles.svg" class="dropdown-icon" alt="">
+              <span>Doomsday</span>
+            </a>
+            <a href="shows.html">
+              <img src="assets/menubar/products.svg" class="dropdown-icon" alt="">
+              <span>Show Status</span>
+            </a>
+            <a href="faq.html">
+              <img src="assets/menubar/faq.svg" class="dropdown-icon" alt="">
+              <span>FAQ</span>
+            </a>
+            <a href="changelog.html">
+              <img src="assets/menubar/changelog.svg" class="dropdown-icon" alt="">
+              <span>Changelog</span>
+            </a>
+            <a href="index.html?action=print">
+              <svg class="dropdown-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V2h12v7" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <path d="M6 14h12v8H6z" />
+              </svg>
+              <span>Print Watch Order</span>
+            </a>
+            <a href="index.html?action=export">
+              <svg class="dropdown-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Export Progress</span>
+            </a>
+            <a href="index.html?action=import">
+              <img src="assets/menubar/import.svg" class="dropdown-icon" alt="">
+              <span>Import Progress</span>
+            </a>
+            <hr class="dropdown-separator">
+            <div class="theme-picker-group">
+              <span class="theme-picker-label">MCU Mood:</span>
+              <button type="button" class="theme-dot theme-dot-classic active" data-theme="classic" title="Classic Nexus" aria-label="Classic Nexus theme"></button>
+              <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech" aria-label="Stark Tech theme"></button>
+              <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier" aria-label="Super Soldier theme"></button>
+              <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger" aria-label="Web Slinger theme"></button>
+              <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle" aria-label="TVA Chronicle theme"></button>
+              <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium" aria-label="Wakanda Vibranium theme"></button>
+              <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme" aria-label="Sorcerer Supreme theme"></button>
+            </div>
+            <hr class="dropdown-separator">
+            <a id="floating-theme-toggle" href="#" title="Toggle Theme">
+              <img src="assets/menubar/toggletheme.svg" class="dropdown-icon" alt="">
+              <span>Toggle Theme</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" style="display:flex;flex-direction:column;gap:20px;">
+      <section class="surface-card doomsday-hero">
+        <span class="doomsday-kicker">Phase 6 Event • December 18, 2026</span>
+        <h1>Road to Avengers: Doomsday</h1>
+        <p class="doomsday-subtitle">Track the live countdown to Marvel Studios' next Avengers crossover and check off the essential Multiverse Saga titles—automatically synced with your MCU Nexus watch history.</p>
+
+        <div class="doomsday-countdown" id="doomsdayCountdown" aria-label="Countdown to Avengers: Doomsday">
+          <div class="countdown-box"><span class="countdown-value" id="cdDays">—</span><span class="countdown-label">Days</span></div>
+          <div class="countdown-box"><span class="countdown-value" id="cdHours">—</span><span class="countdown-label">Hours</span></div>
+          <div class="countdown-box"><span class="countdown-value" id="cdMins">—</span><span class="countdown-label">Minutes</span></div>
+          <div class="countdown-box"><span class="countdown-value" id="cdSecs">—</span><span class="countdown-label">Seconds</span></div>
+        </div>
+
+        <div class="doomsday-actions">
+          <button type="button" class="doomsday-btn doomsday-btn-primary" id="doomsdayIcsBtn">📅 Add Release to Calendar</button>
+          <a href="index.html" class="doomsday-btn">Launch Full Tracker</a>
+        </div>
+      </section>
+
+      <section class="surface-card readiness-card" aria-label="Doomsday Readiness">
+        <div class="readiness-header">
+          <h2>Doomsday Readiness</h2>
+          <span class="readiness-stats" id="readinessStats">0 / 0 Essential Titles Watched</span>
+        </div>
+        <div class="readiness-bar-bg">
+          <div class="readiness-bar-fill" id="readinessBar"></div>
+        </div>
+      </section>
+
+      <section aria-label="Essential Road to Doomsday Watchlist">
+        <div class="watchlist-grid" id="doomsdayWatchlist"></div>
+      </section>
+    </main>
+
+    <footer class="legal-footer">
+      <p>Marvel, the Marvel logo, and all Marvel characters, titles, and related content are trademarks and &copy; of
+        Marvel Entertainment, LLC. All rights reserved. This site is an unofficial fan resource and is not affiliated
+        with, endorsed by, or connected to Marvel Entertainment, LLC, The Walt Disney Company, or any of their
+        subsidiaries. All film, television, and streaming content referenced belongs to their respective owners.</p>
+    </footer>
+  </div>
+
+  <script src="data.js?v=1.5.2"></script>
+  <script>
+    const safeStorage = {
+      get(k, fallback = null) {
+        try {
+          const v = localStorage.getItem(k);
+          return v !== null ? v : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(k, v) {
+        try {
+          localStorage.setItem(k, String(v));
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      remove(k) {
+        try {
+          localStorage.removeItem(k);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      isWatched(id) {
+        return safeStorage.get(`watched_${id}`) === "true";
+      },
+      setWatched(id, watched) {
+        return watched ? safeStorage.set(`watched_${id}`, "true") : safeStorage.remove(`watched_${id}`);
+      }
+    };
+
+    const ROAD_TO_DOOMSDAY = [
+      { id: "avengers_infinity_war", tag: "Infinity Saga Foundation", reason: "Establishes the Avengers-scale stakes and Doctor Strange's cosmic role." },
+      { id: "avengers_endgame", tag: "Time Heist & Legacy", reason: "Reshapes the Avengers roster and introduces branching timeline rules." },
+      { id: "loki_s1_e6", tag: "TVA & Multiverse", reason: "Unleashes the branching Multiverse at the Citadel at the End of Time." },
+      { id: "spider_man_no_way_home", tag: "Multiverse Breach", reason: "Demonstrates cross-universe fractures and Strange's spell consequences." },
+      { id: "doctor_strange_in_the_multiverse_of_madness", tag: "Incursions", reason: "Introduces incursions and Earth-838's Reed Richards / Illuminati." },
+      { id: "ant_man_and_the_wasp_quantumania", tag: "Quantum Realm", reason: "Explores multiversal threats beyond the Sacred Timeline." },
+      { id: "loki_s2_e6", tag: "God of Stories", reason: "Loki's sacrifice holds the Multiverse tree together ahead of Doomsday." },
+      { id: "the_marvels", tag: "Universe Crossover", reason: "Monica Rambeau crosses into an alternate X-Men universe." },
+      { id: "deadpool_wolverine", tag: "TVA & Fox Merge", reason: "Connects the TVA directly to Fox's X-Men universe and anchor beings." },
+      { id: "captain_america_brave_new_world", tag: "New Avengers Lead", reason: "Sam Wilson steps forward to rebuild the Avengers." },
+      { id: "thunderbolts", tag: "New Team Dynamic", reason: "Assembles the anti-hero squad entering Phase 6." },
+      { id: "the_fantastic_four_first_steps", tag: "Direct Lead-In", reason: "Introduces Marvel's First Family on Earth-828, directly preceding Doomsday." }
+    ];
+
+    function updateCountdown() {
+      const target = new Date("2026-12-18T00:00:00");
+      const now = new Date();
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById("cdDays").textContent = String(days);
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    document.getElementById("doomsdayIcsBtn")?.addEventListener("click", () => {
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//MCU Nexus//Avengers Doomsday//EN",
+        "BEGIN:VEVENT",
+        "UID:avengers_doomsday@mcunexus.vercel.app",
+        "DTSTART;VALUE=DATE:20261218",
+        "DTEND;VALUE=DATE:20261219",
+        "SUMMARY:Avengers: Doomsday Release",
+        "DESCRIPTION:MCU Nexus Phase 6 Event (Marvel Studios)",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "avengers_doomsday.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    function renderWatchlist() {
+      const data = window.MCU_DATA || [];
+      const container = document.getElementById("doomsdayWatchlist");
+      if (!container) return;
+
+      let watchedCount = 0;
+      let remainingMins = 0;
+
+      const resolved = ROAD_TO_DOOMSDAY.map(entry => {
+        const item = data.find(d => d.id === entry.id);
+        const isWatched = safeStorage.isWatched(entry.id);
+        const runtime = Number(item?.runtime) || 0;
+        if (isWatched) watchedCount++;
+        else remainingMins += runtime;
+        const title = item
+          ? (item.show ? `${item.show} S${item.season}E${item.episode}: ${item.title}` : item.title)
+          : entry.id;
+        return { ...entry, item, title, runtime, isWatched };
+      });
+
+      const pct = resolved.length ? Math.round((watchedCount / resolved.length) * 100) : 0;
+      const hrs = Math.floor(remainingMins / 60);
+      const mins = remainingMins % 60;
+      const timeText = remainingMins > 0 ? ` • ${hrs}h ${mins}m left` : " • Ready for Doomsday!";
+      document.getElementById("readinessStats").textContent = `${watchedCount} / ${resolved.length} Essential Titles (${pct}%)${timeText}`;
+      document.getElementById("readinessBar").style.width = `${pct}%`;
+
+      container.innerHTML = "";
+      resolved.forEach(entry => {
+        const card = document.createElement("div");
+        card.className = `doomsday-item${entry.isWatched ? " is-watched" : ""}`;
+
+        const info = document.createElement("div");
+        info.className = "doomsday-item-info";
+
+        const tag = document.createElement("span");
+        tag.className = "doomsday-item-tag";
+        tag.textContent = entry.tag;
+
+        const title = document.createElement("div");
+        title.className = "doomsday-item-title";
+        title.textContent = entry.title;
+
+        const meta = document.createElement("div");
+        meta.className = "doomsday-item-meta";
+        const dateStr = entry.item?.release_date ? entry.item.release_date : "";
+        const rtStr = entry.runtime ? `${Math.floor(entry.runtime / 60)}h ${entry.runtime % 60}m` : "";
+        meta.textContent = [dateStr, rtStr].filter(Boolean).join(" · ");
+
+        const reason = document.createElement("div");
+        reason.className = "doomsday-item-reason";
+        reason.textContent = entry.reason;
+
+        info.append(tag, title, meta, reason);
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "doomsday-check";
+        cb.checked = entry.isWatched;
+        cb.setAttribute("aria-label", `Mark ${entry.title} as watched`);
+
+        const toggle = () => {
+          const next = !safeStorage.isWatched(entry.id);
+          safeStorage.setWatched(entry.id, next);
+          renderWatchlist();
+        };
+
+        cb.addEventListener("click", e => {
+          e.stopPropagation();
+          safeStorage.setWatched(entry.id, cb.checked);
+          renderWatchlist();
+        });
+        card.addEventListener("click", toggle);
+
+        card.append(info, cb);
+        container.appendChild(card);
+      });
+    }
+
+    renderWatchlist();
+
+    const allMoods = ["theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman"];
+    const applyTheme = (theme) => {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.body.classList.toggle("dark", theme === "dark");
+      const meta = document.getElementById("theme-color-meta");
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0d1016" : "#eef1f6");
+      safeStorage.set("theme", theme);
+      if (theme === "light") {
+        document.body.classList.remove(...allMoods);
+        document.documentElement.classList.remove(...allMoods);
+      } else {
+        const savedMood = safeStorage.get("mcu_mood_theme", "classic");
+        if (savedMood && savedMood !== "classic") applyMoodTheme(savedMood);
+      }
+    };
+    applyTheme(safeStorage.get("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+    document.getElementById("floating-theme-toggle")?.addEventListener("click", e => {
+      e.preventDefault();
+      applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+    });
+
+    function applyMoodTheme(mood) {
+      document.body.classList.remove(...allMoods);
+      document.documentElement.classList.remove(...allMoods);
+      if (mood && mood !== "classic") {
+        document.body.classList.add(`theme-${mood}`);
+        document.documentElement.classList.add(`theme-${mood}`);
+        if (!document.body.classList.contains("dark")) {
+          document.documentElement.classList.add("dark");
+          document.body.classList.add("dark");
+          safeStorage.set("theme", "dark");
+        }
+      }
+      safeStorage.set("mcu_mood_theme", mood);
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.getAttribute("data-theme") === mood);
+      });
+    }
+
+    const savedMood = safeStorage.get("mcu_mood_theme", "classic");
+    if (document.body.classList.contains("dark")) {
+      applyMoodTheme(savedMood);
+    } else {
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.getAttribute("data-theme") === "classic");
+      });
+    }
+
+    document.querySelectorAll(".theme-dot").forEach(dot => {
+      dot.addEventListener("click", () => {
+        applyMoodTheme(dot.getAttribute("data-theme"));
+      });
+    });
+
+    const hamburger = document.getElementById("hamburger");
+    const hamburgerIcon = document.getElementById("hamburger-icon");
+    const dropdown = document.getElementById("dropdown");
+
+    function closeMenu() {
+      dropdown?.classList.add("hidden");
+      hamburger?.setAttribute("aria-expanded", "false");
+      hamburgerIcon?.classList.remove("open");
+    }
+
+    hamburger?.addEventListener("click", e => {
+      e.stopPropagation();
+      const isOpen = !dropdown.classList.toggle("hidden");
+      hamburger.setAttribute("aria-expanded", String(isOpen));
+      hamburgerIcon.classList.toggle("open", isOpen);
+    });
+
+    dropdown?.addEventListener("click", e => e.stopPropagation());
+    document.addEventListener("click", closeMenu);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeMenu();
+    });
+
+    if ("serviceWorker" in navigator && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+
+</html>
+
