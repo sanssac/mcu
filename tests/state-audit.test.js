@@ -146,11 +146,11 @@ function decodeProgressSafely(code, fullData) {
 }
 
 const mockCatalog = [
-  { id: "iron_man", runtime: 126, order: 1, chronological: 3 },
-  { id: "the_incredible_hulk", runtime: 112, order: 2, chronological: 4 },
-  { id: "iron_man_2", runtime: 124, order: 3, chronological: 5 },
-  { id: "thor", runtime: 115, order: 4, chronological: 6 },
-  { id: "captain_america_first_avenger", runtime: 124, order: 5, chronological: 1 }
+  { id: "iron_man", release_date: "2008-05-02", runtime: 126, chronology: 3 },
+  { id: "the_incredible_hulk", release_date: "2008-06-13", runtime: 112, chronology: 4 },
+  { id: "iron_man_2", release_date: "2010-05-07", runtime: 124, chronology: 5 },
+  { id: "thor", release_date: "2011-05-06", runtime: 115, chronology: 6 },
+  { id: "captain_america_first_avenger", release_date: "2011-07-22", runtime: 124, chronology: 1 }
 ];
 
 // Test empty / whitespace string rejection (verifies data is NOT wiped)
@@ -173,9 +173,10 @@ console.log("✅ 2. V2 Backup Codec & Protection Tests Passed");
 // ─── 4. Next-Up Candidate Ordering Tests ───
 function getNextUpCandidate(data, sortMode) {
   const viewingCandidates = [...data].sort((a, b) => {
-    const aVal = sortMode === "chronological" ? (a.chronological ?? a.order ?? 0) : (a.order ?? 0);
-    const bVal = sortMode === "chronological" ? (b.chronological ?? b.order ?? 0) : (b.order ?? 0);
-    return aVal - bVal;
+    if (sortMode === "chronological") {
+      return (a.chronology ?? Infinity) - (b.chronology ?? Infinity);
+    }
+    return new Date(a.release_date).getTime() - new Date(b.release_date).getTime();
   });
   return viewingCandidates.find(item => !safeStorage.isWatched(item.id)) || null;
 }
@@ -183,9 +184,14 @@ function getNextUpCandidate(data, sortMode) {
 // Reset watch state
 mockCatalog.forEach(it => safeStorage.setWatched(it.id, false));
 
-// In chronological mode, Captain America: First Avenger (chronological: 1) should be first
+// In chronological mode, Captain America: First Avenger (chronology: 1) should be first
 const nextChronological = getNextUpCandidate(mockCatalog, "chronological");
 assert.strictEqual(nextChronological.id, "captain_america_first_avenger", "Chronological Next Up mismatch");
+
+// Even when input data is sorted descending, Next Up should still pick the earliest unwatched item
+const reversedCatalog = [...mockCatalog].reverse();
+assert.strictEqual(getNextUpCandidate(reversedCatalog, "release").id, "iron_man", "Descending Release Next Up mismatch");
+assert.strictEqual(getNextUpCandidate(reversedCatalog, "chronological").id, "captain_america_first_avenger", "Descending Chronological Next Up mismatch");
 
 // Mark Cap watched; next should be Iron Man (chronological: 3)
 safeStorage.setWatched("captain_america_first_avenger", true);

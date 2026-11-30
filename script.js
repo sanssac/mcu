@@ -674,10 +674,15 @@ async function loadData() {
   initNebulaParticles();
 
   document.getElementById("clearAllBtn").addEventListener("click", () => {
+    setSearchValue("");
     document.querySelectorAll(
       "#typeFilter input, #canonFilter input, #multiverseFilter input:not(.filter-group-toggle)"
     ).forEach(cb => cb.checked = false);
+    const hideEl = document.getElementById("hideWatched");
+    if (hideEl) hideEl.checked = false;
+    activeJourney = null;
     syncFilterSubmenus();
+    updateSortControls();
     saveFilterState();
     updateClearAllVisibility();
     renderList(filteredData());
@@ -900,43 +905,7 @@ function createSourceLinkElement(url, label) {
   return link;
 }
 
-const POSTER_MAP = {
-  "iron_man": "https://image.tmdb.org/t/p/w500/78LChHqnKTePDGQKV2Lfo2KXAOD.jpg",
-  "the_incredible_hulk": "https://image.tmdb.org/t/p/w500/gK13m2lJz2W4mN0r0lRk82hK.jpg",
-  "iron_man_2": "https://image.tmdb.org/t/p/w500/6hftYiL2r1nSvhKx6eA6F.jpg",
-  "thor": "https://image.tmdb.org/t/p/w500/pr9l58W21Y9eZzH.jpg",
-  "captain_america_the_first_avenger": "https://image.tmdb.org/t/p/w500/vSNxAJTlD0r0lRk82hK.jpg",
-  "avengers": "https://image.tmdb.org/t/p/w500/RYMX2wcKSpE4GvdN4v7wkW.jpg",
-  "the_avengers": "https://image.tmdb.org/t/p/w500/RYMX2wcKSpE4GvdN4v7wkW.jpg",
-  "iron_man_3": "https://image.tmdb.org/t/p/w500/qhPtL16vX3D6b0r0lRk82hK.jpg",
-  "thor_the_dark_world": "https://image.tmdb.org/t/p/w500/wp6OxE4iQWzGZ3b.jpg",
-  "captain_america_the_winter_soldier": "https://image.tmdb.org/t/p/w500/5T2oE1f0e4b0r0lRk82hK.jpg",
-  "guardians_of_the_galaxy": "https://image.tmdb.org/t/p/w500/r7vmZjiyF2uuo.jpg",
-  "avengers_age_of_ultron": "https://image.tmdb.org/t/p/w500/4ssD2W1oA0r0lRk82hK.jpg",
-  "ant_man": "https://image.tmdb.org/t/p/w500/8X5A73hS1WzGZ3b.jpg",
-  "captain_america_civil_war": "https://image.tmdb.org/t/p/w500/rAGi1FiZ856chm.jpg",
-  "doctor_strange": "https://image.tmdb.org/t/p/w500/uGBV13WzGZ3b.jpg",
-  "guardians_of_the_galaxy_vol_2": "https://image.tmdb.org/t/p/w500/y4MB0s9R0v.jpg",
-  "spider_man_homecoming": "https://image.tmdb.org/t/p/w500/c24sv2uuo.jpg",
-  "thor_ragnarok": "https://image.tmdb.org/t/p/w500/rzRwT214BBL233t0.jpg",
-  "black_panther": "https://image.tmdb.org/t/p/w500/uxzz9gMuflAU88d2f5o8n65j.jpg",
-  "avengers_infinity_war": "https://image.tmdb.org/t/p/w500/7WsyChL61zWzGZ3b.jpg",
-  "ant_man_and_the_wasp": "https://image.tmdb.org/t/p/w500/rv1Sc214BBL233t0.jpg",
-  "captain_marvel": "https://image.tmdb.org/t/p/w500/AtsgWhDnHTq68L0kW214BBL233t0.jpg",
-  "avengers_endgame": "https://image.tmdb.org/t/p/w500/or06FN3Dka5tuk.jpg",
-  "spider_man_far_from_home": "https://image.tmdb.org/t/p/w500/4D0Pp2gL0v.jpg",
-  "wandavision": "https://image.tmdb.org/t/p/w500/glKDfE6d9YOf1B.jpg",
-  "loki": "https://image.tmdb.org/t/p/w500/kDp1vUBdF4FD9C.jpg",
-  "spider_man_no_way_home": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1B.jpg",
-  "doctor_strange_in_the_multiverse_of_madness": "https://image.tmdb.org/t/p/w500/9G0dhYtq4irTY1B.jpg",
-  "black_panther_wakanda_forever": "https://image.tmdb.org/t/p/w500/sv1xZ09gMuflAU88d2f5o8n65j.jpg",
-  "guardians_of_the_galaxy_vol_3": "https://image.tmdb.org/t/p/w500/r2J02r214BBL233t0.jpg",
-  "deadpool_wolverine": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExKUTzyp4R6K2YvP.jpg",
-  "deadpool_and_wolverine": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExKUTzyp4R6K2YvP.jpg",
-  "x_men": "https://image.tmdb.org/t/p/w500/bR4233t0.jpg",
-  "blade": "https://image.tmdb.org/t/p/w500/7WsyChL61zWzGZ3b.jpg",
-  "spider_man": "https://image.tmdb.org/t/p/w500/gh4cZ214BBL233t0.jpg"
-};
+const POSTER_MAP = {};
 
 function getPosterVisualHtml(item) {
   const showKey = item.show ? item.show.toLowerCase().replace(/[^a-z0-9]+/g, '_') : null;
@@ -1107,6 +1076,9 @@ function createGroupCard(group) {
   const card = document.createElement("div");
   card.className = `mcu-card group-card${expanded ? " is-expanded" : ""}`;
   card.setAttribute("data-group-show", group.show);
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-expanded", String(expanded));
   if (activeJourney && items.some(it => matchesJourney(it, activeJourney))) {
     card.classList.add("card-journey-match");
   }
@@ -1255,15 +1227,26 @@ function createGroupCard(group) {
 
   epList.addEventListener("click", e => e.stopPropagation());
 
-  card.addEventListener("click", () => {
+  const toggleGroup = () => {
     if (expandedGroups.has(key)) {
       expandedGroups.delete(key);
       card.classList.remove("is-expanded");
+      card.setAttribute("aria-expanded", "false");
       epList.hidden = true;
     } else {
       expandedGroups.add(key);
       card.classList.add("is-expanded");
+      card.setAttribute("aria-expanded", "true");
       epList.hidden = false;
+    }
+  };
+
+  card.addEventListener("click", toggleGroup);
+  card.addEventListener("keydown", e => {
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleGroup();
     }
   });
 
@@ -1281,6 +1264,39 @@ function renderList(data) {
   const prevScrollY = window.scrollY;
 
   list.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state-card";
+    empty.setAttribute("role", "status");
+    empty.innerHTML = `
+      <div class="empty-state-icon" aria-hidden="true">🛰️</div>
+      <h3 class="empty-state-title">No titles match your filters</h3>
+      <p class="empty-state-desc">Try adjusting your search query, filters, or active character journey.</p>
+      <button type="button" class="empty-state-btn" id="resetEmptyStateBtn">Reset Search &amp; Filters</button>
+    `;
+    empty.querySelector("#resetEmptyStateBtn")?.addEventListener("click", () => {
+      setSearchValue("");
+      document.querySelectorAll(
+        "#typeFilter input, #canonFilter input, #multiverseFilter input:not(.filter-group-toggle)"
+      ).forEach(cb => { cb.checked = false; });
+      const hideEl = document.getElementById("hideWatched");
+      if (hideEl) hideEl.checked = false;
+      activeJourney = null;
+      syncFilterSubmenus();
+      updateSortControls();
+      saveFilterState();
+      renderList(filteredData());
+    });
+    list.appendChild(empty);
+    updateStats();
+    updateFilterButtons();
+    if (typeof window.updateJourneyUI === "function") {
+      window.updateJourneyUI();
+    }
+    updateNextUpBanner(data);
+    return;
+  }
 
   const groups = (mobileQuery.matches && viewMode !== "list")
     ? buildRenderGroups(data)
@@ -1754,7 +1770,8 @@ function updateFilterButtons() {
     filtersBtn.classList.toggle("has-active", filterCount > 0);
   }
 
-  const anyActive = filterCount > 0;
+  const hideWatched = document.getElementById("hideWatched")?.checked === true;
+  const anyActive = filterCount > 0 || hideWatched || Boolean(activeJourney);
   const clearAll = document.getElementById("clearAllBtn");
   if (clearAll) clearAll.hidden = !anyActive;
 }
@@ -1812,6 +1829,8 @@ const THEME_DETAILS = {
   sorcerer: { name: "Sorcerer Supreme", emoji: "🔮" }
 };
 
+const MOOD_CLASSES = ["theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman"];
+
 const applyTheme = (theme) => {
   document.documentElement.classList.toggle("dark", theme === "dark");
   document.body.classList.toggle("dark", theme === "dark");
@@ -1821,7 +1840,20 @@ const applyTheme = (theme) => {
   if (dark) { dark.media = theme === "dark" ? "all" : "not all"; dark.content = "#090b10"; }
   safeStorage.set("theme", theme);
   if (theme === "light") {
-    applyMoodTheme("classic");
+    document.body.classList.remove(...MOOD_CLASSES);
+    document.documentElement.classList.remove(...MOOD_CLASSES);
+    const emojiEl = document.getElementById("floating-theme-emoji");
+    const titleEl = document.getElementById("floating-theme-title");
+    if (emojiEl) emojiEl.textContent = THEME_DETAILS.classic.emoji;
+    if (titleEl) titleEl.textContent = THEME_DETAILS.classic.name;
+    if (typeof window.onMoodThemeChange === "function") {
+      window.onMoodThemeChange();
+    }
+  } else {
+    const savedMood = safeStorage.get("mcu_mood_theme", "classic");
+    if (savedMood && savedMood !== "classic") {
+      applyMoodTheme(savedMood);
+    }
   }
 };
 
@@ -1838,14 +1870,16 @@ function applyMoodTheme(mood) {
   const validMoods = ["classic", "stark", "captain", "spiderman", "tva", "wakanda", "sorcerer"];
   if (!validMoods.includes(mood)) mood = "classic";
 
-  document.body.classList.remove("theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman");
-  document.documentElement.classList.remove("theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman");
+  document.body.classList.remove(...MOOD_CLASSES);
+  document.documentElement.classList.remove(...MOOD_CLASSES);
 
   if (mood && mood !== "classic") {
     document.body.classList.add(`theme-${mood}`);
     document.documentElement.classList.add(`theme-${mood}`);
     if (!document.body.classList.contains("dark")) {
-      applyTheme("dark");
+      document.documentElement.classList.add("dark");
+      document.body.classList.add("dark");
+      safeStorage.set("theme", "dark");
     }
   }
   safeStorage.set("mcu_mood_theme", mood);
@@ -1882,7 +1916,13 @@ function applyMoodTheme(mood) {
 }
 
 const savedMood = safeStorage.get("mcu_mood_theme", "classic");
-applyMoodTheme(savedMood);
+if (document.body.classList.contains("dark")) {
+  applyMoodTheme(savedMood);
+} else {
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.classList.toggle("active", dot.getAttribute("data-theme") === "classic");
+  });
+}
 
 document.querySelectorAll(".theme-dot").forEach(dot => {
   dot.addEventListener("click", () => {
@@ -2143,9 +2183,11 @@ function initDashboard() {
   if (isCollapsed) {
     content.classList.add("collapsed");
     toggleBtn.classList.remove("expanded");
+    toggleBtn.setAttribute("aria-expanded", "false");
   } else {
     content.classList.remove("collapsed");
     toggleBtn.classList.add("expanded");
+    toggleBtn.setAttribute("aria-expanded", "true");
   }
 
   toggleHeader.addEventListener("click", () => {
@@ -2153,10 +2195,12 @@ function initDashboard() {
     if (currentlyCollapsed) {
       content.classList.remove("collapsed");
       toggleBtn.classList.add("expanded");
+      toggleBtn.setAttribute("aria-expanded", "true");
       safeStorage.set("mcu_dashboard_collapsed", "false");
     } else {
       content.classList.add("collapsed");
       toggleBtn.classList.remove("expanded");
+      toggleBtn.setAttribute("aria-expanded", "false");
       safeStorage.set("mcu_dashboard_collapsed", "true");
     }
   });
@@ -2624,9 +2668,10 @@ function updateNextUpBanner(data) {
 
   // Sort candidates in ascending watch order (chronological or release) so descending sort won't break Next Up
   const viewingCandidates = [...data].sort((a, b) => {
-    const aVal = sortMode === "chronological" ? (a.chronological ?? a.order ?? 0) : (a.order ?? 0);
-    const bVal = sortMode === "chronological" ? (b.chronological ?? b.order ?? 0) : (b.order ?? 0);
-    return aVal - bVal;
+    if (sortMode === "chronological") {
+      return (a.chronology ?? Infinity) - (b.chronology ?? Infinity);
+    }
+    return new Date(a.release_date).getTime() - new Date(b.release_date).getTime();
   });
 
   const nextUnwatched = viewingCandidates.find(item => !safeStorage.isWatched(item.id));
@@ -2660,13 +2705,17 @@ function updateNextUpBanner(data) {
           if (!card) {
             const epRow = document.querySelector(`.episode-row[data-id="${nextUnwatched.id}"]`);
             if (epRow) {
-              const parentGroup = epRow.closest(".mcu-group-card");
+              const parentGroup = epRow.closest(".group-card");
               if (parentGroup) {
-                const body = parentGroup.querySelector(".group-card-body");
-                const toggleBtn = parentGroup.querySelector(".group-toggle-btn");
-                if (body && body.classList.contains("collapsed")) {
-                  body.classList.remove("collapsed");
-                  toggleBtn?.classList.add("expanded");
+                const epList = parentGroup.querySelector(".episode-list");
+                if (epList && epList.hidden) {
+                  epList.hidden = false;
+                  parentGroup.classList.add("is-expanded");
+                  const firstEp = epList.querySelector(".episode-row[data-id]");
+                  const showName = parentGroup.getAttribute("data-group-show");
+                  if (showName && firstEp) {
+                    expandedGroups.add(`${showName}|${firstEp.getAttribute("data-id")}`);
+                  }
                 }
               }
               card = epRow;

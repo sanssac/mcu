@@ -40,7 +40,7 @@
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
 
   <!-- Dark Mode Inline Flash Prevention Script -->
-  <script>(function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); if (t === 'dark') { document.documentElement.classList.add('dark'); var m = document.getElementById('theme-color-meta'); if (m) m.content = '#08090e'; } var mood = localStorage.getItem('mcu_mood_theme'); if (mood && mood !== 'classic') { document.documentElement.classList.add('theme-' + mood); } } catch(e) {} })()</script>
+  <script>(function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); if (t === 'dark') { document.documentElement.classList.add('dark'); var m = document.getElementById('theme-color-meta'); if (m) m.content = '#08090e'; } var mood = localStorage.getItem('mcu_mood_theme'); if (mood && mood !== 'classic' && t === 'dark') { document.documentElement.classList.add('theme-' + mood); } } catch(e) {} })()</script>
 
   <!-- Google Fonts & Stylesheet -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -331,6 +331,44 @@
               <img src="assets/menubar/changelog.svg" class="dropdown-icon" alt="">
               <span>Changelog</span>
             </a>
+            <a href="index.html?action=print">
+              <svg class="dropdown-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V2h12v7" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <path d="M6 14h12v8H6z" />
+              </svg>
+              <span>Print Watch Order</span>
+            </a>
+            <a href="index.html?action=export">
+              <svg class="dropdown-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Export Progress</span>
+            </a>
+            <a href="index.html?action=import">
+              <img src="assets/menubar/import.svg" class="dropdown-icon" alt="">
+              <span>Import Progress</span>
+            </a>
+            <hr class="dropdown-separator">
+            <div class="theme-picker-group">
+              <span class="theme-picker-label">MCU Mood:</span>
+              <button type="button" class="theme-dot theme-dot-classic active" data-theme="classic" title="Classic Nexus" aria-label="Classic Nexus theme"></button>
+              <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech" aria-label="Stark Tech theme"></button>
+              <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier" aria-label="Super Soldier theme"></button>
+              <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger" aria-label="Web Slinger theme"></button>
+              <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle" aria-label="TVA Chronicle theme"></button>
+              <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium" aria-label="Wakanda Vibranium theme"></button>
+              <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme" aria-label="Sorcerer Supreme theme"></button>
+            </div>
+            <hr class="dropdown-separator">
+            <a id="floating-theme-toggle" href="#" title="Toggle Theme">
+              <img src="assets/menubar/toggletheme.svg" class="dropdown-icon" alt="">
+              <span>Toggle Theme</span>
+            </a>
           </div>
         </div>
       </div>
@@ -475,18 +513,70 @@
   <script>
       (function () {
         var safeStorage = {
-          get: function (k, fb) { try { var v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return fb; } }
+          get: function (k, fb) { try { var v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return fb; } },
+          set: function (k, v) { try { localStorage.setItem(k, String(v)); return true; } catch (e) { return false; } }
         };
 
-        var theme = safeStorage.get('theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.body.classList.toggle('dark', theme === 'dark');
-
-        var mood = safeStorage.get('mcu_mood_theme');
-        if (mood && mood !== 'classic') {
-          document.documentElement.classList.add('theme-' + mood);
-          document.body.classList.add('theme-' + mood);
+        var allMoods = ["theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman"];
+        function applyTheme(theme) {
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.body.classList.toggle('dark', theme === 'dark');
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#08090e' : '#eef1f6');
+          safeStorage.set('theme', theme);
+          if (theme === 'light') {
+            allMoods.forEach(function (cls) {
+              document.documentElement.classList.remove(cls);
+              document.body.classList.remove(cls);
+            });
+          } else {
+            var savedMood = safeStorage.get('mcu_mood_theme', 'classic');
+            if (savedMood && savedMood !== 'classic') applyMoodTheme(savedMood);
+          }
         }
+
+        function applyMoodTheme(mood) {
+          allMoods.forEach(function (cls) {
+            document.documentElement.classList.remove(cls);
+            document.body.classList.remove(cls);
+          });
+          if (mood && mood !== 'classic') {
+            document.documentElement.classList.add('theme-' + mood);
+            document.body.classList.add('theme-' + mood);
+            if (!document.body.classList.contains('dark')) {
+              document.documentElement.classList.add('dark');
+              document.body.classList.add('dark');
+              safeStorage.set('theme', 'dark');
+            }
+          }
+          safeStorage.set('mcu_mood_theme', mood);
+          document.querySelectorAll('.theme-dot').forEach(function (dot) {
+            dot.classList.toggle('active', dot.getAttribute('data-theme') === mood);
+          });
+        }
+
+        var theme = safeStorage.get('theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+        applyTheme(theme);
+
+        var savedMood = safeStorage.get('mcu_mood_theme', 'classic');
+        if (document.body.classList.contains('dark')) {
+          applyMoodTheme(savedMood);
+        } else {
+          document.querySelectorAll('.theme-dot').forEach(function (dot) {
+            dot.classList.toggle('active', dot.getAttribute('data-theme') === 'classic');
+          });
+        }
+
+        document.getElementById('floating-theme-toggle')?.addEventListener('click', function (e) {
+          e.preventDefault();
+          applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+        });
+
+        document.querySelectorAll('.theme-dot').forEach(function (dot) {
+          dot.addEventListener('click', function () {
+            applyMoodTheme(dot.getAttribute('data-theme'));
+          });
+        });
 
         var hamburger = document.getElementById("hamburger");
         var hamburgerIcon = document.getElementById("hamburger-icon");

@@ -19,7 +19,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon/icon.svg">
   <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
-  <script>(function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); if (t === 'dark') { document.documentElement.classList.add('dark'); var m = document.getElementById('theme-color-meta'); if (m) m.content = '#08090e'; } var mood = localStorage.getItem('mcu_mood_theme'); if (mood && mood !== 'classic') { document.documentElement.classList.add('theme-' + mood); } } catch(e) {} })()</script>
+  <script>(function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); if (t === 'dark') { document.documentElement.classList.add('dark'); var m = document.getElementById('theme-color-meta'); if (m) m.content = '#08090e'; } var mood = localStorage.getItem('mcu_mood_theme'); if (mood && mood !== 'classic' && t === 'dark') { document.documentElement.classList.add('theme-' + mood); } } catch(e) {} })()</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
@@ -298,6 +298,10 @@
               <img src="assets/menubar/home.svg" class="dropdown-icon" alt="">
               <span>Viewing Order</span>
             </a>
+            <a href="mcu-viewing-order.html">
+              <img src="assets/menubar/articles.svg" class="dropdown-icon" alt="">
+              <span>Viewing Guide</span>
+            </a>
             <a href="upcoming.html">
               <img src="assets/menubar/articles.svg" class="dropdown-icon" alt="">
               <span>Upcoming</span>
@@ -339,13 +343,13 @@
             <hr class="dropdown-separator">
             <div class="theme-picker-group">
               <span class="theme-picker-label">MCU Mood:</span>
-              <div class="theme-dot theme-dot-classic active" data-theme="classic" title="Classic Nexus"></div>
-              <div class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech"></div>
-              <div class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier"></div>
-              <div class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger"></div>
-              <div class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle"></div>
-              <div class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium"></div>
-              <div class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme"></div>
+              <button type="button" class="theme-dot theme-dot-classic active" data-theme="classic" title="Classic Nexus" aria-label="Classic Nexus theme"></button>
+              <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech" aria-label="Stark Tech theme"></button>
+              <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier" aria-label="Super Soldier theme"></button>
+              <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger" aria-label="Web Slinger theme"></button>
+              <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle" aria-label="TVA Chronicle theme"></button>
+              <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium" aria-label="Wakanda Vibranium theme"></button>
+              <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme" aria-label="Sorcerer Supreme theme"></button>
             </div>
             <hr class="dropdown-separator">
             <a id="floating-theme-toggle" href="#" title="Toggle Theme">
@@ -357,12 +361,14 @@
       </div>
     </header>
 
+    <main id="main-content">
     <div class="surface-card shows-header">
       <h1>Show Status</h1>
       <p>Renewal, cancellation, and production status for every MCU television series.</p>
     </div>
 
     <div id="shows-container" style="display:flex;flex-direction:column;gap:16px"></div>
+    </main>
 
     <footer class="legal-footer">
       <p>Marvel, the Marvel logo, and all Marvel characters, titles, and related content are trademarks and &copy; of
@@ -488,6 +494,7 @@
       }
     };
 
+    const allMoods = ["theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman"];
     const applyTheme = (theme) => {
       document.documentElement.classList.toggle("dark", theme === "dark");
       document.body.classList.toggle("dark", theme === "dark");
@@ -495,7 +502,11 @@
       if (meta) meta.setAttribute("content", theme === "dark" ? "#0d1016" : "#eef1f6");
       safeStorage.set("theme", theme);
       if (theme === "light") {
-        applyMoodTheme("classic");
+        document.body.classList.remove(...allMoods);
+        document.documentElement.classList.remove(...allMoods);
+      } else {
+        const savedMood = safeStorage.get("mcu_mood_theme", "classic");
+        if (savedMood && savedMood !== "classic") applyMoodTheme(savedMood);
       }
     };
     applyTheme(safeStorage.get("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -506,14 +517,15 @@
     });
 
     function applyMoodTheme(mood) {
-      const allMoods = ["theme-stark", "theme-tva", "theme-wakanda", "theme-sorcerer", "theme-captain", "theme-spiderman"];
       document.body.classList.remove(...allMoods);
       document.documentElement.classList.remove(...allMoods);
       if (mood && mood !== "classic") {
         document.body.classList.add(`theme-${mood}`);
         document.documentElement.classList.add(`theme-${mood}`);
         if (!document.body.classList.contains("dark")) {
-          applyTheme("dark");
+          document.documentElement.classList.add("dark");
+          document.body.classList.add("dark");
+          safeStorage.set("theme", "dark");
         }
       }
       safeStorage.set("mcu_mood_theme", mood);
@@ -523,7 +535,13 @@
     }
 
     const savedMood = safeStorage.get("mcu_mood_theme", "classic");
-    applyMoodTheme(savedMood);
+    if (document.body.classList.contains("dark")) {
+      applyMoodTheme(savedMood);
+    } else {
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.getAttribute("data-theme") === "classic");
+      });
+    }
 
     document.querySelectorAll(".theme-dot").forEach(dot => {
       dot.addEventListener("click", () => {
