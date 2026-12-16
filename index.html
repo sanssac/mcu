@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+  <meta name="google-site-verification" content="bdFevfldytKOV7EoHu1L6V8ZWr0PoosuI9c9_zNVfDQ" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)" id="theme-color-light">
@@ -32,26 +33,29 @@
   <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
   <script>(function () {
-    try {
-      var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
-      if (t === 'dark') { document.documentElement.classList.add('dark'); }
-      var m = localStorage.getItem('mcu_mood_theme');
-      if (m && m !== 'classic' && t === 'dark') {
-        document.documentElement.classList.add('theme-' + m);
-      }
-      var s = localStorage.getItem('theme');
-      if (s) {
-        var l = document.getElementById('theme-color-light'), d = document.getElementById('theme-color-dark');
-        if (l) l.media = s === 'dark' ? 'not all' : 'all';
-        if (d) d.media = s === 'dark' ? 'all' : 'not all';
-      }
-    } catch (e) {}
-  })()</script>
+      try {
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+        if (t === 'dark') { document.documentElement.classList.add('dark'); }
+        var m = localStorage.getItem('mcu_mood_theme');
+        if (m && m !== 'classic' && t === 'dark') {
+          document.documentElement.classList.add('theme-' + m);
+        }
+        var s = localStorage.getItem('theme');
+        if (s) {
+          var l = document.getElementById('theme-color-light'), d = document.getElementById('theme-color-dark');
+          if (l) l.media = s === 'dark' ? 'not all' : 'all';
+          if (d) d.media = s === 'dark' ? 'all' : 'not all';
+        }
+      } catch (e) { }
+    })()</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet">
+  </noscript>
   <link rel="stylesheet" href="style.css?v=1.5.4">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -159,13 +163,20 @@
             <hr class="dropdown-separator">
             <div class="theme-picker-group">
               <span class="theme-picker-label">MCU Mood:</span>
-              <button type="button" class="theme-dot theme-dot-classic active" data-theme="classic" title="Classic Nexus" aria-label="Classic Nexus theme"></button>
-              <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech" aria-label="Stark Tech theme"></button>
-              <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier" aria-label="Super Soldier theme"></button>
-              <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger" aria-label="Web Slinger theme"></button>
-              <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle" aria-label="TVA Chronicle theme"></button>
-              <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium" aria-label="Wakanda Vibranium theme"></button>
-              <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme" aria-label="Sorcerer Supreme theme"></button>
+              <button type="button" class="theme-dot theme-dot-classic active" data-theme="classic"
+                title="Classic Nexus" aria-label="Classic Nexus theme"></button>
+              <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech"
+                aria-label="Stark Tech theme"></button>
+              <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier"
+                aria-label="Super Soldier theme"></button>
+              <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger"
+                aria-label="Web Slinger theme"></button>
+              <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle"
+                aria-label="TVA Chronicle theme"></button>
+              <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium"
+                aria-label="Wakanda Vibranium theme"></button>
+              <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme"
+                aria-label="Sorcerer Supreme theme"></button>
             </div>
             <hr class="dropdown-separator">
             <a id="floating-theme-toggle" href="#" title="Toggle Theme">
@@ -178,309 +189,333 @@
     </header>
 
     <main id="main-content">
-    <div class="mcu-intro surface-card">
-      <div class="intro-title-row">
-        <h1>MCU Viewing Order</h1>
-        <span class="intro-trust-pill">🔒 Saved locally • <button type="button" id="introBackupBtn" class="intro-trust-link">Backup / Restore</button></span>
-      </div>
-      <div class="intro-metrics">
-        <div class="intro-metric intro-metric-complete">
-          <div class="intro-metric-top">
-            <div class="intro-metric-copy">
-              <span class="intro-metric-value" id="stat-percent">—</span>
-              <span class="intro-metric-label">Complete</span>
+      <div class="mcu-intro surface-card">
+        <div class="intro-title-row">
+          <h1>MCU Viewing Order</h1>
+          <span class="intro-trust-pill">🔒 Saved locally • <button type="button" id="introBackupBtn"
+              class="intro-trust-link">Backup / Restore</button></span>
+        </div>
+        <div class="intro-metrics">
+          <div class="intro-metric intro-metric-complete">
+            <div class="intro-metric-top">
+              <div class="intro-metric-copy">
+                <span class="intro-metric-value" id="stat-percent">—</span>
+                <span class="intro-metric-label">Complete</span>
+              </div>
+              <span class="intro-metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </span>
             </div>
-            <span class="intro-metric-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </span>
+            <div class="intro-metric-progress" aria-hidden="true">
+              <div class="intro-metric-progress-fill" id="introMetricProgressFill"></div>
+            </div>
           </div>
-          <div class="intro-metric-progress" aria-hidden="true">
-            <div class="intro-metric-progress-fill" id="introMetricProgressFill"></div>
+          <div class="intro-metric intro-metric-spent">
+            <div class="intro-metric-top">
+              <div class="intro-metric-copy">
+                <span class="intro-metric-value" id="stat-time">—</span>
+                <span class="intro-metric-label">Time Spent Watching</span>
+              </div>
+              <span class="intro-metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+            </div>
           </div>
-        </div>
-        <div class="intro-metric intro-metric-spent">
-          <div class="intro-metric-top">
-            <div class="intro-metric-copy">
-              <span class="intro-metric-value" id="stat-time">—</span>
-              <span class="intro-metric-label">Time Spent Watching</span>
-            </div>
-            <span class="intro-metric-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </span>
-          </div>
-        </div>
-        <div class="intro-metric intro-metric-remaining">
-          <div class="intro-metric-top">
-            <div class="intro-metric-copy">
-              <span class="intro-metric-value" id="stat-time-remaining">—</span>
-              <span class="intro-metric-label">Time Remaining</span>
-            </div>
-            <span class="intro-metric-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div id="progressBarContainer">
-        <div id="progressBar"></div>
-      </div>
-    </div>
-
-    <div id="nextUpBanner" class="mcu-next-up surface-card hidden"></div>
-
-    <div class="mcu-dashboard" id="mcuDashboard">
-      <div class="dashboard-header" id="dashboardToggle">
-        <h2>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polygon
-              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-          </svg>
-          <span>MCU Nexus Dashboard</span>
-        </h2>
-        <div class="dashboard-header-right">
-          <span id="dashboardSummaryPill" class="dashboard-summary-pill"></span>
-          <button type="button" class="dashboard-toggle-btn" id="dashboardToggleBtn" aria-label="Expand/Collapse Dashboard" aria-expanded="false" aria-controls="dashboardContent">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        </div>
-      </div>
-      <div class="dashboard-content collapsed" id="dashboardContent">
-        <div class="format-stats-row" id="formatStatsRow"></div>
-        <div class="phase-progress-grid" id="phaseProgressGrid">
-          <!-- Dynamically Injected -->
-        </div>
-        <div class="badges-container">
-          <h3>Achievements & Trophies</h3>
-          <div class="badges-grid">
-            <div class="mcu-badge" id="badge-iron-man"
-              title="Watch the first 3 chronological MCU titles (Captain America: The First Avenger, Captain Marvel, and Iron Man)">
-              <div class="badge-icon">🛡️</div>
-              <div class="badge-name">Iron Man Initiate</div>
-              <div class="badge-desc">Chronological Start</div>
-            </div>
-            <div class="mcu-badge" id="badge-avengers" title="Watch all core Avengers team-up films">
-              <div class="badge-icon">⚡</div>
-              <div class="badge-name">Avenger Assembled</div>
-              <div class="badge-desc">Earth's Mightiest</div>
-            </div>
-            <div class="mcu-badge" id="badge-multiverse"
-              title="Explore the Multiverse by watching 5 or more non-Earth-616 timeline entries">
-              <div class="badge-icon">🔮</div>
-              <div class="badge-name">Multiverse Walker</div>
-              <div class="badge-desc">Beyond Earth-616</div>
-            </div>
-            <div class="mcu-badge" id="badge-tva" title="Fully complete Phase 4 (where the Multiverse Saga begins)">
-              <div class="badge-icon">⏳</div>
-              <div class="badge-name">TVA Agent</div>
-              <div class="badge-desc">Complete Phase 4</div>
-            </div>
-            <div class="mcu-badge" id="badge-infinity"
-              title="Fully complete Phases 1, 2, and 3 (The complete Infinity Saga)">
-              <div class="badge-icon">🌟</div>
-              <div class="badge-name">Infinity Conqueror</div>
-              <div class="badge-desc">Infinity Saga</div>
-            </div>
-            <div class="mcu-badge" id="badge-watcher" title="Watch 100% of all entries in the timeline database!">
-              <div class="badge-icon">🛸</div>
-              <div class="badge-name">Ultimate Watcher</div>
-              <div class="badge-desc">100% Timeline Done</div>
+          <div class="intro-metric intro-metric-remaining">
+            <div class="intro-metric-top">
+              <div class="intro-metric-copy">
+                <span class="intro-metric-value" id="stat-time-remaining">—</span>
+                <span class="intro-metric-label">Time Remaining</span>
+              </div>
+              <span class="intro-metric-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 22h14" />
+                  <path d="M5 2h14" />
+                  <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                  <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                </svg>
+              </span>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div id="quickStartBar" class="quick-start-bar surface-card" aria-label="Quick-Start Presets">
-      <div class="quick-start-header">
-        <span class="quick-start-label">Quick-Start Views</span>
-        <button type="button" id="dismissQuickStartBtn" class="quick-start-dismiss" aria-label="Dismiss quick-start bar" title="Hide quick-start bar">&times;</button>
-      </div>
-      <div class="quick-start-pills">
-        <button type="button" class="quick-start-pill" data-preset="movies">🎬 Marvel Studios</button>
-        <button type="button" class="quick-start-pill" data-preset="infinity">🌟 Infinity Saga (Phases 1–3)</button>
-        <button type="button" class="quick-start-pill" data-preset="mainline">📺 Mainline MCU (616)</button>
-        <button type="button" class="quick-start-pill" data-preset="watchlist">⭐ My Watchlist <span id="watchlistCountBadge"></span></button>
-        <button type="button" class="quick-start-pill" data-preset="all">🔄 All Titles</button>
-      </div>
-    </div>
-
-    <div class="mcu-journeys-deck surface-card">
-      <div class="journeys-header">
-        <div class="journeys-title-group">
-          <h3>Character & Infinity Journeys</h3>
-          <span id="journeyStatsBadge" class="journey-stats-badge hidden"></span>
+        <div id="progressBarContainer">
+          <div id="progressBar"></div>
         </div>
-        <button id="clearJourneyBtn" class="clear-journey-btn hidden" type="button">Reset Highlights</button>
       </div>
-      <div class="journeys-track">
-        <button class="journey-pill" data-journey="stark" type="button">
-          <img class="journey-avatar" src="assets/journeys/stark.webp" alt="Iron Man"> <span class="journey-title">Iron
-            Man (Stark Tech)</span>
-        </button>
-        <button class="journey-pill" data-journey="cap" type="button">
-          <img class="journey-avatar" src="assets/journeys/cap.webp" alt="Captain America"> <span
-            class="journey-title">Captain America</span>
-        </button>
-        <button class="journey-pill" data-journey="thor" type="button">
-          <img class="journey-avatar" src="assets/journeys/thor.webp" alt="Thor"> <span class="journey-title">Thor
-            (Cosmic Thunder)</span>
-        </button>
-        <button class="journey-pill" data-journey="wanda" type="button">
-          <img class="journey-avatar" src="assets/journeys/wanda.webp" alt="Scarlet Witch"> <span
-            class="journey-title">Scarlet Witch (Magic)</span>
-        </button>
-        <button class="journey-pill" data-journey="spiderman" type="button">
-          <img class="journey-avatar" src="assets/journeys/spiderman.webp" alt="Spider-Man"> <span
-            class="journey-title">Spider-Man (Web-Slinger)</span>
-        </button>
-        <button class="journey-pill" data-journey="guardians" type="button">
-          <img class="journey-avatar" src="assets/journeys/guardians.webp" alt="Guardians of the Galaxy"> <span
-            class="journey-title">Guardians of the Galaxy (Cosmic Outlaws)</span>
-        </button>
-        <button class="journey-pill" data-journey="strange" type="button">
-          <img class="journey-avatar" src="assets/journeys/strange.webp" alt="Doctor Strange"> <span
-            class="journey-title">Doctor Strange (Mystic Arts)</span>
-        </button>
-        <button class="journey-pill" data-journey="tesseract" type="button">
-          <img class="journey-avatar" src="assets/journeys/tesseract.webp" alt="Space Stone"> <span
-            class="journey-title">Space Stone (Tesseract)</span>
-        </button>
-      </div>
-    </div>
 
-    <div class="sticky-controls combined-controls">
-      <div class="search-panel-embedded">
-        <div class="search-wrap">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input type="text" id="search" placeholder="Search titles… (Press '/')" autocomplete="off" spellcheck="false">
-          <button id="searchClear" class="search-clear" aria-label="Clear search" hidden>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round">
-              <line x1="1" y1="1" x2="9" y2="9" />
-              <line x1="9" y1="1" x2="1" y2="9" />
+      <div id="nextUpBanner" class="mcu-next-up surface-card hidden"></div>
+
+      <div class="mcu-dashboard" id="mcuDashboard">
+        <div class="dashboard-header" id="dashboardToggle">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
+            <span>MCU Nexus Dashboard</span>
+          </h2>
+          <div class="dashboard-header-right">
+            <span id="dashboardSummaryPill" class="dashboard-summary-pill"></span>
+            <button type="button" class="dashboard-toggle-btn" id="dashboardToggleBtn"
+              aria-label="Expand/Collapse Dashboard" aria-expanded="false" aria-controls="dashboardContent">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="dashboard-content collapsed" id="dashboardContent">
+          <div class="format-stats-row" id="formatStatsRow"></div>
+          <div class="phase-progress-grid" id="phaseProgressGrid">
+            <!-- Dynamically Injected -->
+          </div>
+          <div class="badges-container">
+            <h3>Achievements & Trophies</h3>
+            <div class="badges-grid">
+              <div class="mcu-badge" id="badge-iron-man"
+                title="Watch the first 3 chronological MCU titles (Captain America: The First Avenger, Captain Marvel, and Iron Man)">
+                <div class="badge-icon">🛡️</div>
+                <div class="badge-name">Iron Man Initiate</div>
+                <div class="badge-desc">Chronological Start</div>
+              </div>
+              <div class="mcu-badge" id="badge-avengers" title="Watch all core Avengers team-up films">
+                <div class="badge-icon">⚡</div>
+                <div class="badge-name">Avenger Assembled</div>
+                <div class="badge-desc">Earth's Mightiest</div>
+              </div>
+              <div class="mcu-badge" id="badge-multiverse"
+                title="Explore the Multiverse by watching 5 or more non-Earth-616 timeline entries">
+                <div class="badge-icon">🔮</div>
+                <div class="badge-name">Multiverse Walker</div>
+                <div class="badge-desc">Beyond Earth-616</div>
+              </div>
+              <div class="mcu-badge" id="badge-tva" title="Fully complete Phase 4 (where the Multiverse Saga begins)">
+                <div class="badge-icon">⏳</div>
+                <div class="badge-name">TVA Agent</div>
+                <div class="badge-desc">Complete Phase 4</div>
+              </div>
+              <div class="mcu-badge" id="badge-infinity"
+                title="Fully complete Phases 1, 2, and 3 (The complete Infinity Saga)">
+                <div class="badge-icon">🌟</div>
+                <div class="badge-name">Infinity Conqueror</div>
+                <div class="badge-desc">Infinity Saga</div>
+              </div>
+              <div class="mcu-badge" id="badge-watcher" title="Watch 100% of all entries in the timeline database!">
+                <div class="badge-icon">🛸</div>
+                <div class="badge-name">Ultimate Watcher</div>
+                <div class="badge-desc">100% Timeline Done</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quickStartBar" class="quick-start-bar surface-card" aria-label="Quick-Start Presets">
+        <div class="quick-start-header">
+          <span class="quick-start-label">Quick-Start Views</span>
+          <button type="button" id="dismissQuickStartBtn" class="quick-start-dismiss"
+            aria-label="Dismiss quick-start bar" title="Hide quick-start bar">&times;</button>
+        </div>
+        <div class="quick-start-pills">
+          <button type="button" class="quick-start-pill" data-preset="movies">🎬 Marvel Studios</button>
+          <button type="button" class="quick-start-pill" data-preset="infinity">🌟 Infinity Saga (Phases 1–3)</button>
+          <button type="button" class="quick-start-pill" data-preset="mainline">📺 Mainline MCU (616)</button>
+          <button type="button" class="quick-start-pill" data-preset="watchlist">⭐ My Watchlist <span
+              id="watchlistCountBadge"></span></button>
+          <button type="button" class="quick-start-pill" data-preset="all">🔄 All Titles</button>
+        </div>
+      </div>
+
+      <div class="mcu-journeys-deck surface-card">
+        <div class="journeys-header">
+          <div class="journeys-title-group">
+            <h3>Character & Infinity Journeys</h3>
+            <span id="journeyStatsBadge" class="journey-stats-badge hidden"></span>
+          </div>
+          <button id="clearJourneyBtn" class="clear-journey-btn hidden" type="button">Reset Highlights</button>
+        </div>
+        <div class="journeys-track">
+          <button class="journey-pill" data-journey="stark" type="button">
+            <img class="journey-avatar" src="assets/journeys/stark.webp" alt="Iron Man"> <span
+              class="journey-title">Iron
+              Man (Stark Tech)</span>
+          </button>
+          <button class="journey-pill" data-journey="cap" type="button">
+            <img class="journey-avatar" src="assets/journeys/cap.webp" alt="Captain America"> <span
+              class="journey-title">Captain America</span>
+          </button>
+          <button class="journey-pill" data-journey="thor" type="button">
+            <img class="journey-avatar" src="assets/journeys/thor.webp" alt="Thor"> <span class="journey-title">Thor
+              (Cosmic Thunder)</span>
+          </button>
+          <button class="journey-pill" data-journey="wanda" type="button">
+            <img class="journey-avatar" src="assets/journeys/wanda.webp" alt="Scarlet Witch"> <span
+              class="journey-title">Scarlet Witch (Magic)</span>
+          </button>
+          <button class="journey-pill" data-journey="spiderman" type="button">
+            <img class="journey-avatar" src="assets/journeys/spiderman.webp" alt="Spider-Man"> <span
+              class="journey-title">Spider-Man (Web-Slinger)</span>
+          </button>
+          <button class="journey-pill" data-journey="guardians" type="button">
+            <img class="journey-avatar" src="assets/journeys/guardians.webp" alt="Guardians of the Galaxy"> <span
+              class="journey-title">Guardians of the Galaxy (Cosmic Outlaws)</span>
+          </button>
+          <button class="journey-pill" data-journey="strange" type="button">
+            <img class="journey-avatar" src="assets/journeys/strange.webp" alt="Doctor Strange"> <span
+              class="journey-title">Doctor Strange (Mystic Arts)</span>
+          </button>
+          <button class="journey-pill" data-journey="tesseract" type="button">
+            <img class="journey-avatar" src="assets/journeys/tesseract.webp" alt="Space Stone"> <span
+              class="journey-title">Space Stone (Tesseract)</span>
           </button>
         </div>
       </div>
 
-      <div class="sorting-panel-embedded">
-        <div class="order-toggle" role="group" aria-label="Viewing order">
-          <button class="order-toggle-option" type="button" data-sort-mode="release"
-            aria-pressed="true">Release</button>
-          <button class="order-toggle-option" type="button" data-sort-mode="chronological"
-            aria-pressed="false">Chronological</button>
+      <div class="sticky-controls combined-controls">
+        <div class="search-panel-embedded">
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" id="search" placeholder="Search titles… (Press '/')" autocomplete="off"
+              spellcheck="false">
+            <button id="searchClear" class="search-clear" aria-label="Clear search" hidden>
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <line x1="1" y1="1" x2="9" y2="9" />
+                <line x1="9" y1="1" x2="1" y2="9" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div class="control-actions">
-          <div class="filter-dropdown filters-dropdown">
-            <button class="filter-pill filters-pill" id="filtersBtn" type="button" aria-label="Filters" aria-expanded="false" aria-controls="filtersPanel">
-              <span class="btn-label">Filters</span>
-              <span class="filter-count" hidden></span>
-              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="2,3 5,7 8,3" />
-              </svg>
-            </button>
-            <div class="filter-dropdown-panel filters-panel hidden" id="filtersPanel">
-              <div class="filters-panel-grid">
-                <section class="filter-section" id="typeFilter">
-                  <div class="filter-section-header">
-                    <span>Studio</span>
-                    <div class="filter-panel-actions">
-                      <button class="filter-panel-action" type="button"
-                        onclick="selectFilterPanel('#typeFilter')">Select all</button>
-                      <button class="filter-panel-action clear-filter" type="button"
-                        onclick="clearFilterPanel('#typeFilter')">Clear</button>
-                    </div>
-                  </div>
-                  <div class="type-checkboxes"></div>
-                </section>
-
-                <section class="filter-section multiverse-filter-section" id="multiverseFilter">
-                  <div class="filter-section-header">
-                    <span>Multiverse</span>
-                    <div class="filter-panel-actions">
-                      <button class="filter-panel-action" type="button"
-                        onclick="selectFilterPanel('#multiverseFilter')">Select all</button>
-                      <button class="filter-panel-action clear-filter" type="button"
-                        onclick="clearFilterPanel('#multiverseFilter')">Clear</button>
-                    </div>
-                  </div>
-                  <div class="multiverse-checkboxes"></div>
-                </section>
-
-                <section class="filter-section" id="canonFilter">
-                  <div class="filter-section-header">
-                    <span>Canon</span>
-                    <div class="filter-panel-actions">
-                      <button class="filter-panel-action" type="button"
-                        onclick="selectFilterPanel('#canonFilter')">Select all</button>
-                      <button class="filter-panel-action clear-filter" type="button"
-                        onclick="clearFilterPanel('#canonFilter')">Clear</button>
-                    </div>
-                  </div>
-                  <label class="filter-chip"><input type="checkbox" value="true"><span>Canon</span></label>
-                  <label class="filter-chip"><input type="checkbox" value="false"><span>Non-Canon</span></label>
-                </section>
-              </div>
-            </div>
+        <div class="sorting-panel-embedded">
+          <div class="order-toggle" role="group" aria-label="Viewing order">
+            <button class="order-toggle-option" type="button" data-sort-mode="release"
+              aria-pressed="true">Release</button>
+            <button class="order-toggle-option" type="button" data-sort-mode="chronological"
+              aria-pressed="false">Chronological</button>
           </div>
 
-          <div class="filter-dropdown sort-dropdown">
-            <button class="filter-pill sort-filter-pill" id="sortFilterBtn" type="button" aria-label="View: Old to New" aria-expanded="false" aria-controls="sortFilter">
-              <span class="btn-label">View</span>
-              <span class="sort-summary" aria-hidden="true">Old → New</span>
-              <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="2,3 5,7 8,3" />
-              </svg>
-            </button>
-            <div class="filter-dropdown-panel sort-dropdown-panel hidden" id="sortFilter">
-              <label class="pill-toggle option-toggle">
-                <input type="checkbox" id="hideWatched">
-                <span>Hide watched</span>
-              </label>
-              <div class="sort-panel-section">
-                <span class="sort-panel-label">Direction</span>
-                <div class="sort-segment" role="group" aria-label="Sort direction">
-                  <button class="sort-segment-option" type="button" data-sort-direction="asc" aria-pressed="true">Old →
-                    New</button>
-                  <button class="sort-segment-option" type="button" data-sort-direction="desc" aria-pressed="false">New
-                    → Old</button>
-                </div>
-              </div>
-              <div class="sort-panel-section density-section">
-                <span class="sort-panel-label">View</span>
-                <div class="view-toggle option-view-toggle" role="group" aria-label="View density">
-                  <button class="view-toggle-option" type="button" data-view-mode="comfortable"
-                    aria-pressed="true">Comfortable</button>
-                  <button class="view-toggle-option" type="button" data-view-mode="compact"
-                    aria-pressed="false">Compact</button>
-                  <button class="view-toggle-option" type="button" data-view-mode="list"
-                    aria-pressed="false">List</button>
+          <div class="control-actions">
+            <div class="filter-dropdown filters-dropdown">
+              <button class="filter-pill filters-pill" id="filtersBtn" type="button" aria-label="Filters"
+                aria-expanded="false" aria-controls="filtersPanel">
+                <span class="btn-label">Filters</span>
+                <span class="filter-count" hidden></span>
+                <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2,3 5,7 8,3" />
+                </svg>
+              </button>
+              <div class="filter-dropdown-panel filters-panel hidden" id="filtersPanel">
+                <div class="filters-panel-grid">
+                  <section class="filter-section" id="typeFilter">
+                    <div class="filter-section-header">
+                      <span>Studio</span>
+                      <div class="filter-panel-actions">
+                        <button class="filter-panel-action" type="button"
+                          onclick="selectFilterPanel('#typeFilter')">Select all</button>
+                        <button class="filter-panel-action clear-filter" type="button"
+                          onclick="clearFilterPanel('#typeFilter')">Clear</button>
+                      </div>
+                    </div>
+                    <div class="type-checkboxes"></div>
+                  </section>
+
+                  <section class="filter-section multiverse-filter-section" id="multiverseFilter">
+                    <div class="filter-section-header">
+                      <span>Multiverse</span>
+                      <div class="filter-panel-actions">
+                        <button class="filter-panel-action" type="button"
+                          onclick="selectFilterPanel('#multiverseFilter')">Select all</button>
+                        <button class="filter-panel-action clear-filter" type="button"
+                          onclick="clearFilterPanel('#multiverseFilter')">Clear</button>
+                      </div>
+                    </div>
+                    <div class="multiverse-checkboxes"></div>
+                  </section>
+
+                  <section class="filter-section" id="canonFilter">
+                    <div class="filter-section-header">
+                      <span>Canon</span>
+                      <div class="filter-panel-actions">
+                        <button class="filter-panel-action" type="button"
+                          onclick="selectFilterPanel('#canonFilter')">Select all</button>
+                        <button class="filter-panel-action clear-filter" type="button"
+                          onclick="clearFilterPanel('#canonFilter')">Clear</button>
+                      </div>
+                    </div>
+                    <label class="filter-chip"><input type="checkbox" value="true"><span>Canon</span></label>
+                    <label class="filter-chip"><input type="checkbox" value="false"><span>Non-Canon</span></label>
+                  </section>
                 </div>
               </div>
             </div>
+
+            <div class="filter-dropdown sort-dropdown">
+              <button class="filter-pill sort-filter-pill" id="sortFilterBtn" type="button"
+                aria-label="View: Old to New" aria-expanded="false" aria-controls="sortFilter">
+                <span class="btn-label">View</span>
+                <span class="sort-summary" aria-hidden="true">Old → New</span>
+                <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="2,3 5,7 8,3" />
+                </svg>
+              </button>
+              <div class="filter-dropdown-panel sort-dropdown-panel hidden" id="sortFilter">
+                <label class="pill-toggle option-toggle">
+                  <input type="checkbox" id="hideWatched">
+                  <span>Hide watched</span>
+                </label>
+                <div class="sort-panel-section">
+                  <span class="sort-panel-label">Direction</span>
+                  <div class="sort-segment" role="group" aria-label="Sort direction">
+                    <button class="sort-segment-option" type="button" data-sort-direction="asc" aria-pressed="true">Old
+                      →
+                      New</button>
+                    <button class="sort-segment-option" type="button" data-sort-direction="desc"
+                      aria-pressed="false">New
+                      → Old</button>
+                  </div>
+                </div>
+                <div class="sort-panel-section density-section">
+                  <span class="sort-panel-label">View</span>
+                  <div class="view-toggle option-view-toggle" role="group" aria-label="View density">
+                    <button class="view-toggle-option" type="button" data-view-mode="comfortable"
+                      aria-pressed="true">Comfortable</button>
+                    <button class="view-toggle-option" type="button" data-view-mode="compact"
+                      aria-pressed="false">Compact</button>
+                    <button class="view-toggle-option" type="button" data-view-mode="list"
+                      aria-pressed="false">List</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="clearAllBtn" class="clear-all-btn" hidden>
+              <span class="clear-label-full">Clear filters</span>
+              <span class="clear-label-short">Clear</span>
+            </button>
           </div>
-          <button id="clearAllBtn" class="clear-all-btn" hidden>
-            <span class="clear-label-full">Clear filters</span>
-            <span class="clear-label-short">Clear</span>
-          </button>
         </div>
       </div>
-    </div>
 
-    <div id="resultsMetaBar" class="results-meta-bar" aria-live="polite"></div>
-    <div id="list"></div>
-    <section id="printView" class="print-view" aria-hidden="true"></section>
+      <div id="resultsMetaBar" class="results-meta-bar" aria-live="polite"></div>
+      <div id="list"></div>
+      <section id="printView" class="print-view" aria-hidden="true"></section>
     </main>
 
     <footer class="legal-footer">
@@ -496,13 +531,20 @@
         <div class="scroll-map-needle" id="scrollMapNeedle"></div>
       </div>
       <div class="scroll-map-nodes">
-        <button type="button" class="scroll-map-top" data-phase-label="Back to Top" aria-label="Scroll to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 1" aria-label="Jump to Phase 1" onclick="scrollToPhase(1)">P1</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 2" aria-label="Jump to Phase 2" onclick="scrollToPhase(2)">P2</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 3" aria-label="Jump to Phase 3" onclick="scrollToPhase(3)">P3</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 4" aria-label="Jump to Phase 4" onclick="scrollToPhase(4)">P4</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 5" aria-label="Jump to Phase 5" onclick="scrollToPhase(5)">P5</button>
-        <button type="button" class="scroll-map-node" data-phase-label="Phase 6" aria-label="Jump to Phase 6" onclick="scrollToPhase(6)">P6</button>
+        <button type="button" class="scroll-map-top" data-phase-label="Back to Top" aria-label="Scroll to top"
+          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 1" aria-label="Jump to Phase 1"
+          onclick="scrollToPhase(1)">P1</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 2" aria-label="Jump to Phase 2"
+          onclick="scrollToPhase(2)">P2</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 3" aria-label="Jump to Phase 3"
+          onclick="scrollToPhase(3)">P3</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 4" aria-label="Jump to Phase 4"
+          onclick="scrollToPhase(4)">P4</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 5" aria-label="Jump to Phase 5"
+          onclick="scrollToPhase(5)">P5</button>
+        <button type="button" class="scroll-map-node" data-phase-label="Phase 6" aria-label="Jump to Phase 6"
+          onclick="scrollToPhase(6)">P6</button>
       </div>
     </nav>
 
@@ -528,7 +570,8 @@
         <textarea id="progressCode" class="progress-modal-textarea" readonly></textarea>
         <div class="progress-modal-actions">
           <button id="copyCodeBtn" class="progress-modal-btn" type="button">Copy Code</button>
-          <button id="downloadSummaryCardBtn" class="progress-modal-btn progress-modal-btn-secondary" type="button">Download Progress Card (PNG)</button>
+          <button id="downloadSummaryCardBtn" class="progress-modal-btn progress-modal-btn-secondary"
+            type="button">Download Progress Card (PNG)</button>
         </div>
       </div>
       <div id="importContent" class="progress-modal-content hidden">
@@ -556,13 +599,20 @@
     </button>
     <div id="floatingThemeDropdown" class="floating-theme-dropdown hidden">
       <div class="theme-picker-group-floating">
-        <button type="button" class="theme-dot theme-dot-classic" data-theme="classic" title="Classic Nexus" aria-label="Classic Nexus theme"></button>
-        <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech" aria-label="Stark Tech theme"></button>
-        <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier" aria-label="Super Soldier theme"></button>
-        <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger" aria-label="Web Slinger theme"></button>
-        <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle" aria-label="TVA Chronicle theme"></button>
-        <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium" aria-label="Wakanda Vibranium theme"></button>
-        <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme" aria-label="Sorcerer Supreme theme"></button>
+        <button type="button" class="theme-dot theme-dot-classic" data-theme="classic" title="Classic Nexus"
+          aria-label="Classic Nexus theme"></button>
+        <button type="button" class="theme-dot theme-dot-stark" data-theme="stark" title="Stark Tech"
+          aria-label="Stark Tech theme"></button>
+        <button type="button" class="theme-dot theme-dot-captain" data-theme="captain" title="Super Soldier"
+          aria-label="Super Soldier theme"></button>
+        <button type="button" class="theme-dot theme-dot-spiderman" data-theme="spiderman" title="Web Slinger"
+          aria-label="Web Slinger theme"></button>
+        <button type="button" class="theme-dot theme-dot-tva" data-theme="tva" title="TVA Chronicle"
+          aria-label="TVA Chronicle theme"></button>
+        <button type="button" class="theme-dot theme-dot-wakanda" data-theme="wakanda" title="Wakanda Vibranium"
+          aria-label="Wakanda Vibranium theme"></button>
+        <button type="button" class="theme-dot theme-dot-sorcerer" data-theme="sorcerer" title="Sorcerer Supreme"
+          aria-label="Sorcerer Supreme theme"></button>
       </div>
     </div>
   </div>
