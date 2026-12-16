@@ -1467,8 +1467,13 @@ function renderList(data) {
 
     if (index < groups.length) {
       requestAnimationFrame(() => appendBatch(60));
-    } else if (Math.abs(window.scrollY - prevScrollY) > 5) {
-      window.scrollTo({ top: prevScrollY, behavior: "instant" });
+    } else {
+      if (Math.abs(window.scrollY - prevScrollY) > 5) {
+        window.scrollTo({ top: prevScrollY, behavior: "instant" });
+      }
+      if (typeof window.updateJourneyUI === "function") {
+        window.updateJourneyUI();
+      }
     }
   };
 
@@ -1693,6 +1698,8 @@ function updateStats() {
 
   const progressBar = document.getElementById("progressBar");
   if (progressBar) progressBar.style.width = `${percent}%`;
+  const introMetricProgressFill = document.getElementById("introMetricProgressFill");
+  if (introMetricProgressFill) introMetricProgressFill.style.width = `${percent}%`;
 
   // Bind to compact floating progress pill
   setEl("floating-pill-percent", `${percent}%`);
@@ -2726,6 +2733,7 @@ function showBadgeDetails(badgeId) {
 
 function initScrollMap() {
   const needle = document.getElementById("scrollMapNeedle");
+  const fill = document.getElementById("scrollMapFill");
   const track = document.querySelector(".scroll-map-track");
   const nodes = document.querySelectorAll(".scroll-map-node");
   if (!track) return;
@@ -2740,6 +2748,9 @@ function initScrollMap() {
 
     if (needle) {
       needle.style.top = `${percent}%`;
+    }
+    if (fill) {
+      fill.style.height = `${percent}%`;
     }
 
     // Throttle elementFromPoint phase detection to ~120ms to avoid hit-testing every frame
@@ -3123,7 +3134,7 @@ function updateNextUpBanner(data) {
   const phase = getItemPhase(nextUnwatched);
   const isShow = isEpisode(nextUnwatched);
 
-  let tagLabel = "🛰️ QUANTUM RADAR";
+  let tagLabel = "🛰️ Quantum Radar · Up Next";
   if (activeJourney) {
     const journeyLabels = {
       stark: "🛰️ NEXT UP IN IRON MAN'S JOURNEY",
@@ -3144,12 +3155,12 @@ function updateNextUpBanner(data) {
   }
 
   banner.innerHTML = `
-    <div class="next-up-header">
-      <span class="next-up-tag">${tagLabel}</span>
-      <span class="next-up-meta-pill">${phase}</span>
-    </div>
-    <div class="next-up-body">
+    <div class="next-up-spotlight">
       <div class="next-up-details">
+        <div class="next-up-eyebrow">
+          <span class="next-up-tag">${tagLabel}</span>
+          <span class="next-up-meta-pill">${phase}</span>
+        </div>
         <div class="next-up-title-row">
           ${showTitleBlock}
           <h3 class="next-up-title">${escapeAttribute(nextUnwatched.title)}</h3>

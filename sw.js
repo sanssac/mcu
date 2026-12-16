@@ -1,10 +1,10 @@
 /**
  * MCU Nexus — Progressive Web App Service Worker
- * Version: v1.5.3
+ * Version: v1.5.4
  * Provides offline caching, network-resilient fallbacks, and instant PWA loading.
  */
 
-const CACHE_NAME = "mcu-nexus-v1.5.3";
+const CACHE_NAME = "mcu-nexus-v1.5.4";
 const FONT_CACHE_NAME = "mcu-nexus-fonts-v1";
 const IMAGE_CACHE_NAME = "mcu-nexus-images-v1";
 
@@ -17,11 +17,11 @@ const CORE_ASSETS = [
   "./faq.html",
   "./changelog.html",
   "./mcu-viewing-order.html",
-  "./style.css?v=1.5.3",
+  "./style.css?v=1.5.4",
   "./style.css",
-  "./script.js?v=1.5.3",
+  "./script.js?v=1.5.4",
   "./script.js",
-  "./data.js?v=1.5.3",
+  "./data.js?v=1.5.4",
   "./data.js",
   "./manifest.json",
   "./favicon/icon.svg",

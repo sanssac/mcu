@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=1.5.3">
+  <link rel="stylesheet" href="style.css?v=1.5.4">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -296,6 +296,15 @@
       font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.4;
+    }
+
+    .prep-path-meta {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
     }
 
     .readiness-card {
@@ -636,15 +645,18 @@
         <div class="prep-paths-grid">
           <button type="button" class="prep-path-btn" data-path="speedrun">
             <span class="prep-path-title">⚡ Speedrun Core</span>
-            <span class="prep-path-desc">Direct Multiverse &amp; New Avengers setup (7 key entries)</span>
+            <span class="prep-path-desc">Direct Multiverse &amp; New Avengers setup</span>
+            <span class="prep-path-meta" data-path-meta="speedrun"></span>
           </button>
           <button type="button" class="prep-path-btn active" data-path="essentials">
             <span class="prep-path-title">🎬 Theatrical Essentials</span>
-            <span class="prep-path-desc">Recommended balanced prep from Infinity War to First Steps (12 entries)</span>
+            <span class="prep-path-desc">Recommended balanced prep from Infinity War to First Steps</span>
+            <span class="prep-path-meta" data-path-meta="essentials"></span>
           </button>
           <button type="button" class="prep-path-btn" data-path="complete">
             <span class="prep-path-title">🌌 Complete Multiverse</span>
-            <span class="prep-path-desc">Includes legacy Fox X-Men classics &amp; deeper multiverse lore (17 entries)</span>
+            <span class="prep-path-desc">Includes legacy Fox X-Men classics &amp; deeper multiverse lore</span>
+            <span class="prep-path-meta" data-path-meta="complete"></span>
           </button>
         </div>
       </section>
@@ -671,7 +683,7 @@
     </footer>
   </div>
 
-  <script src="data.js?v=1.5.3"></script>
+  <script src="data.js?v=1.5.4"></script>
   <script>
     const safeStorage = {
       get(k, fallback = null) {
@@ -793,6 +805,19 @@
 
       document.querySelectorAll(".prep-path-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.path === activePath);
+        const pathKey = btn.dataset.path;
+        const metaEl = btn.querySelector(`[data-path-meta="${pathKey}"]`);
+        const tierSet = TIER_INCLUDES[pathKey];
+        if (metaEl && tierSet) {
+          const tierEntries = DOOMSDAY_CATALOG.filter(e => tierSet.has(e.tier));
+          const totalMins = tierEntries.reduce((sum, e) => {
+            const item = data.find(d => d.id === e.id);
+            return sum + (Number(item?.runtime) || 0);
+          }, 0);
+          const h = Math.floor(totalMins / 60);
+          const m = totalMins % 60;
+          metaEl.textContent = `${tierEntries.length} titles • ${h}h ${m}m total`;
+        }
       });
 
       const activeEntries = DOOMSDAY_CATALOG.filter(e => allowedTiers.has(e.tier));

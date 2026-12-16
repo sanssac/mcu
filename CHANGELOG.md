@@ -2,6 +2,22 @@
 
 All notable changes, additions, removals, and repository patches for **MCU Nexus** will be documented in this file. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.5.4] — 2026-12-17
+### ✨ Added
+- **Doomsday Prep Catalog & Tier Stats (`doomsday.html`)**: Added *The Falcon and the Winter Soldier* (`the_falcon_and_the_winter_soldier_s1_e6`) and *Black Panther: Wakanda Forever* (`black_panther_wakanda_forever`) to `DOOMSDAY_CATALOG` (19 total titles), and added live title-count + total-runtime summaries on all three preparation tier buttons.
+- **Scroll-Map "Back to Top" Button (`index.html`, `style.css`)**: Added a `↑` quick-jump button at the top of the floating phase rail (`#scrollMap`).
+
+### 🎨 UI/UX & Polish
+- **Vertical Layout Breathing Room**: Added `#main-content` flex column spacing (`20px` gap) and tightened padding on `.intro-metric`, `.mcu-next-up`, and `.mcu-dashboard` so the above-the-fold sections no longer stack flush against each other.
+- **Redesigned Stat Cards & Quantum Radar Spotlight**: Replaced heavy left-border stripes on `.intro-metric` cards with top accent hairlines, right-aligned icon badges, and an inline progress bar in the **Complete** card; collapsed `#nextUpBanner` into a compact single-row spotlight bar (`Quantum Radar · Up Next`).
+- **Redesigned Floating Phase Rail (`P1`–`P6`)**: Replaced blind 6px dots with crisp `P1`–`P6` pill buttons alongside a vertical scroll-progress rail (`#scrollMapFill`).
+
+### 🛠️ Fixed
+- **Phase Rail Clickability (`script.js`)**: Fixed `renderList()` so `window.updateJourneyUI()` re-runs once all `requestAnimationFrame` card batches finish rendering, preventing `P2`–`P6` from staying dimmed (`pointer-events: none`) after initial page load; raised `#scrollMap` `z-index` to `950`.
+- **Service Worker & Asset Cache Sync (`sw.js`, all HTML pages)**: Synced `?v=1.5.4` cache-busting query strings across `index.html`, `doomsday.html`, `upcoming.html`, `shows.html`, `mcu-viewing-order.html`, `faq.html`, `changelog.html`, and `sw.js`.
+
+---
+
 ## [1.5.3] — 2026-11-30
 ### ✨ Added
 - **Road to Avengers: Doomsday (`doomsday.html`)**: Added a dedicated preparation hub featuring a live countdown to December 18, 2026, custom Latverian Emerald & Obsidian theme + hero artwork (`assets/doomsday-hero.jpg`), 3 preparation paths (*Speedrun Core*, *Theatrical Essentials*, *Complete Multiverse*), weekly pacing calculator, chaptered bulk toggles, and `.ics` calendar export synced with `localStorage`.

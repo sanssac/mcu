@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="style.css?v=1.5.3">
+  <link rel="stylesheet" href="style.css?v=1.5.4">
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -195,6 +195,37 @@
 
     <!-- Timeline Container -->
     <div id="changelogTimeline" class="changelog-timeline">
+
+      <!-- v1.5.4 Entry -->
+      <div class="timeline-card" data-version="1.5.4">
+        <div class="timeline-node" aria-hidden="true"></div>
+        <div class="timeline-item-card">
+          <div class="timeline-meta">
+            <span class="timeline-date">December 17, 2026</span>
+            <span class="timeline-version">v1.5.4</span>
+          </div>
+          <h2 class="timeline-title">UI Polish, Redesigned Phase Rail, Quantum Radar &amp; Doomsday Catalog Update</h2>
+          <p class="timeline-desc">Refined above-the-fold spacing, redesigned the stat cards, Quantum Radar spotlight, and floating P1–P6 phase rail, fixed batch-render phase button clickability, and expanded the Road to Doomsday prep catalog.</p>
+          <div class="timeline-change-list">
+            <div class="change-item" data-type="added">
+              <span class="change-badge added">Added</span>
+              <div class="change-text"><strong>Doomsday Catalog &amp; Tier Runtime</strong>: Added <em>The Falcon and the Winter Soldier</em> and <em>Black Panther: Wakanda Forever</em> (19 total titles) plus live title-count and total-runtime stats on each prep tier button.</div>
+            </div>
+            <div class="change-item" data-type="added">
+              <span class="change-badge added">Added</span>
+              <div class="change-text"><strong>Scroll-Map Back to Top</strong>: Added a <code>↑</code> quick-jump button to the floating phase rail.</div>
+            </div>
+            <div class="change-item" data-type="improved">
+              <span class="change-badge improved">Improved</span>
+              <div class="change-text"><strong>Above-the-Fold UI &amp; Phase Rail</strong>: Added <code>#main-content</code> section spacing, redesigned the 3 stat cards with icon badges and an inline progress bar, collapsed Quantum Radar into a compact single-row spotlight bar, and upgraded the floating phase rail to <code>P1</code>–<code>P6</code> buttons with a vertical progress fill.</div>
+            </div>
+            <div class="change-item" data-type="fixed">
+              <span class="change-badge fixed">Fixed</span>
+              <div class="change-text"><strong>Phase Rail Clickability &amp; Cache Sync</strong>: Re-ran <code>updateJourneyUI()</code> after progressive card batches finish so <code>P2</code>–<code>P6</code> remain clickable, raised <code>#scrollMap</code> <code>z-index</code> to <code>950</code>, and synced <code>v=1.5.4</code> assets across all pages and <code>sw.js</code>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- v1.5.3 Entry -->
       <div class="timeline-card" data-version="1.5.3">
